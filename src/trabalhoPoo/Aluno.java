@@ -1,0 +1,17 @@
+package trabalhoPoo;
+
+public class Aluno extends Pessoa {
+	private Plano plano;
+	public Aluno(int id, String nome, Plano plano) {
+        super(nome, id);
+        this.plano = plano;
+    }
+	public Plano getPlano() { 
+		return plano; 
+	}
+	public void setPlano(Plano plano) {
+		this.plano = plano; 
+	}
+	
+
+}
