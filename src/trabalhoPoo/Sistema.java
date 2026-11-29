@@ -1,16 +1,40 @@
 
 package trabalhoPoo;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class Sistema implements Gerenciavel {
 
-    private ArrayList<Aluno> alunos = new ArrayList<>();
-    private ArrayList<Plano> planos = new ArrayList<>();
-    private ArrayList<Modalidade> modalidades = new ArrayList<>();
-    private ArrayList<Instrutor> instrutores = new ArrayList<>();
-    private ArrayList<Aula> aulas = new ArrayList<>();
-    private ArrayList<Reserva> reservas = new ArrayList<>();
+    private static final Path PLANOS_FILE_PATH = Path.of("dados/planos.csv");
+    private static final Path ALUNOS_FILE_PATH = Path.of("dados/alunos.csv");
+    private static final Path MODALIDADES_FILE_PATH = Path.of("dados/modalidades.csv");
+    private static final Path INSTRUTORES_FILE_PATH = Path.of("dados/instrutores.csv");
+    private static final Path AULAS_FILE_PATH = Path.of("dados/aulas.csv");
+    private static final Path RESERVAS_FILE_PATH = Path.of("dados/reservas.csv");
+
+    private ArrayList<Aluno> alunos;
+    private ArrayList<Plano> planos;
+    private ArrayList<Modalidade> modalidades;
+    private ArrayList<Instrutor> instrutores;
+    private ArrayList<Aula> aulas;
+    private ArrayList<Reserva> reservas;
+
+    public Sistema() {
+        this.planos = carregarPlanos();
+        this.alunos = carregarAlunos();
+        this.modalidades = carregarModalidades();
+        this.instrutores = carregarInstrutores();
+        this.aulas = carregarAulas();
+        this.reservas = carregarReservas();
+    }
 
     @Override
     public void cadAluno(Aluno aluno) {
@@ -91,5 +115,198 @@ public class Sistema implements Gerenciavel {
             }
         }
         return null;
+    }
+
+    public Aluno buscarAluno(int id) {
+        for (Aluno aluno : alunos) {
+            if (aluno.getID() == id) {
+                return aluno;
+            }
+        }
+        return null;
+    }
+
+    public Aula buscarAula(int id) {
+        for (Aula aula : aulas) {
+            if (aula.getId() == id) {
+                return aula;
+            }
+        }
+        return null;
+    }
+
+    private ArrayList<Plano> carregarPlanos() {
+        criarArquivo(PLANOS_FILE_PATH);
+        try {
+            // Arquivo planos.csv segue o padrão ID;NOME;DURACAO
+            List<String> linhas = Files.readAllLines(PLANOS_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .map(linha -> {
+                    try {
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        String nome = dados[1];
+                        int duracao = Integer.parseInt(dados[2]);
+                        return Optional.of(new Plano(id, nome, duracao));
+                    } catch (Exception e) {
+                        return Optional.<Plano>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            System.out.println("Falha ao ler arquivo.");
+        }
+        return new ArrayList<>();
+    }
+
+    private ArrayList<Aluno> carregarAlunos() {
+        criarArquivo(ALUNOS_FILE_PATH);
+        try {
+            // Arquivo alunos.csv segue o padrão ID;NOME;PLANO_ID
+            List<String> linhas = Files.readAllLines(ALUNOS_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .map(linha -> {
+                    try {
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        String nome = dados[1];
+                        int planoId = Integer.parseInt(dados[2]);
+                        Plano plano = buscarPlano(planoId);
+                        return Optional.of(new Aluno(id, nome, plano));
+                    } catch (Exception e) {
+                        return Optional.<Aluno>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            System.out.println("Falha ao ler arquivo.");
+        }
+        return new ArrayList<>();
+    }
+
+    private ArrayList<Modalidade> carregarModalidades() {
+        criarArquivo(MODALIDADES_FILE_PATH);
+        try {
+            // Arquivo modalidades.csv segue o padrão ID;NOME;DESCRICAO
+            List<String> linhas = Files.readAllLines(MODALIDADES_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .map(linha -> {
+                    try {
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        String nome = dados[1];
+                        String descricao = dados[2];
+                        return Optional.of(new Modalidade(id, nome, descricao));
+                    } catch (Exception e) {
+                        return Optional.<Modalidade>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            System.out.println("Falha ao ler arquivo.");
+        }
+        return new ArrayList<>();
+    }
+
+    private ArrayList<Instrutor> carregarInstrutores() {
+        criarArquivo(INSTRUTORES_FILE_PATH);
+        try {
+            // Arquivo instrutores.csv segue o padrão ID;NOME
+            List<String> linhas = Files.readAllLines(INSTRUTORES_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .map(linha -> {
+                    try {
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        String nome = dados[1];
+                        return Optional.of(new Instrutor(nome, id));
+                    } catch (Exception e) {
+                        return Optional.<Instrutor>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            System.out.println("Falha ao ler arquivo.");
+        }
+        return new ArrayList<>();
+    }
+
+    private ArrayList<Aula> carregarAulas() {
+        criarArquivo(AULAS_FILE_PATH);
+        try {
+            List<String> linhas = Files.readAllLines(AULAS_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .map(linha -> {
+                    try {
+                        // Arquivo aulas.csv segue o padrão ID;HORARIO;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        LocalDateTime horario = LocalDateTime.parse(dados[1]);
+                        int capacidade = Integer.parseInt(dados[2]);
+                        int modalidadeId = Integer.parseInt(dados[3]);
+                        int instrutorId = Integer.parseInt(dados[4]);
+                        Modalidade modalidade = buscarModalidade(modalidadeId);
+                        Instrutor instrutor = buscarInstrutor(instrutorId);
+                        return Optional.of(new Aula(id, modalidade, instrutor, horario, capacidade));
+                    } catch (Exception e) {
+                        return Optional.<Aula>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            System.out.println("Falha ao ler arquivo.");
+        }
+        return new ArrayList<>();
+    }
+
+    private ArrayList<Reserva> carregarReservas() {
+        criarArquivo(RESERVAS_FILE_PATH);
+        try {
+            // Arquivo reservas.csv segue o padrão ID;ALUNO_ID;AULA_ID
+            List<String> linhas = Files.readAllLines(RESERVAS_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .map(linha -> {
+                    try {
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        int alunoId = Integer.parseInt(dados[1]);
+                        int aulaId = Integer.parseInt(dados[2]);
+                        Aula aula = buscarAula(aulaId);
+                        Aluno aluno = buscarAluno(alunoId);
+                        return Optional.of(new Reserva(id, aluno, aula));
+                    } catch (Exception e) {
+                        return Optional.<Reserva>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            System.out.println("Falha ao ler arquivo.");
+        }
+        return new ArrayList<>();
+    }
+
+    private void criarArquivo(Path path) {
+        try {
+            Files.createDirectories(path.getParent());
+
+            if (Files.notExists(path)) {
+                Files.createFile(path);
+            }
+        } catch (IOException e) {
+            // TODO: Adicionar tratamento para que o programa encerre caso não consiga criar os diretórios/arquivo.
+            System.out.println("ERRO: Falha ao criar diretório");
+        }
     }
 }
