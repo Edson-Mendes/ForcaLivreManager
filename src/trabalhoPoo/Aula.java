@@ -36,6 +36,10 @@ public class Aula {
     public int getCapacidade() { 
     	return capacidade;
     }
-    
+
+    public String toCsv() {
+        return "%d;%s;%d;%d;%d".formatted(
+            this.id, this.horario, this.capacidade, this.modalidade.getId(), this.instrutor.getID());
+    }
 }
 

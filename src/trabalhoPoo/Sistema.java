@@ -39,26 +39,57 @@ public class Sistema implements Gerenciavel {
     @Override
     public void cadAluno(Aluno aluno) {
         alunos.add(aluno);
+        // TODO: Refatorar as escritas em arquivos para não ter código repetido.
+        List<String> alunosCsv = alunos.stream().map(Aluno::toCsv).toList();
+        try {
+            Files.write(ALUNOS_FILE_PATH, alunosCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("Não foi possível salvar aluno");
+        }
     }
 
     @Override
     public void cadPlano(Plano plano) {
         planos.add(plano);
+        List<String> planosCsv = planos.stream().map(Plano::toCsv).toList();
+        try {
+            Files.write(PLANOS_FILE_PATH, planosCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("Não foi possível salvar plano");
+        }
     }
 
     @Override
     public void cadModalidade(Modalidade modalidade) {
         modalidades.add(modalidade);
+        List<String> modalidadesCsv = modalidades.stream().map(Modalidade::toCsv).toList();
+        try {
+            Files.write(MODALIDADES_FILE_PATH, modalidadesCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("Não foi possível salvar modalidade");
+        }
     }
 
     @Override
     public void cadInstrutor(Instrutor instrutor) {
         instrutores.add(instrutor);
+        List<String> instrutoresCsv = instrutores.stream().map(Instrutor::toCsv).toList();
+        try {
+            Files.write(INSTRUTORES_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("Não foi possível salvar instrutor");
+        }
     }
 
     @Override
     public void cadAula(Aula aula) {
         aulas.add(aula);
+        List<String> aulasCsv = aulas.stream().map(Aula::toCsv).toList();
+        try {
+            Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("Não foi possível salvar aula");
+        }
     }
 
     @Override

@@ -19,5 +19,8 @@ public class Modalidade {
     public String getDescricao() {
     	return descricao; 
     	}
-   
+
+    public String toCsv() {
+        return "%d;%s;%s".formatted(this.id, this.nome, this.descricao);
+    }
 }

@@ -12,6 +12,8 @@ public class Aluno extends Pessoa {
 	public void setPlano(Plano plano) {
 		this.plano = plano; 
 	}
-	
 
+    public String toCsv() {
+		return "%d;%s;%d".formatted(this.getID(), this.getNome(), this.plano.getId());
+    }
 }
