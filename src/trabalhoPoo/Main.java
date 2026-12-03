@@ -26,9 +26,7 @@ public class Main {
             System.out.println("6 - Listar cadastros");
             System.out.println("0 - Sair");
 
-            System.out.print("Opcao: ");
-            opcao = entrada.nextInt();
-            entrada.nextLine();
+            opcao = entradaInteiro("Opcao: ");
 
             switch (opcao) {
                 case 1:
@@ -61,12 +59,8 @@ public class Main {
 
     // Cad plano
     public static void cadastrarPlano() {
-        System.out.print("Nome do plano: ");
-        String nome = entrada.nextLine();
-
-        System.out.print("Duracao em dias: ");
-        int duracao = entrada.nextInt();
-        entrada.nextLine();
+        String nome = entradaTexto("Nome do plano: ");
+        int duracao = entradaInteiro("Duracao em dias: ");
 
         // Validacao
         if (duracao <= 0) {
@@ -89,17 +83,14 @@ public class Main {
             return;
         }
 
-        System.out.print("Nome do aluno: ");
-        String nome = entrada.nextLine();
+        String nome = entradaTexto("Nome do aluno: ");
 
         // Lista planos
         for (Plano plano : sistema.listarPlanos()) {
             System.out.println(plano.getId() + " - " + plano.getNome());
         }
 
-        System.out.print("ID do plano: ");
-        int id = entrada.nextInt();
-        entrada.nextLine();
+        int id = entradaInteiro("ID do plano: ");
 
         // Busca plano
         Plano plano = sistema.buscarPlano(id);
@@ -117,11 +108,8 @@ public class Main {
 
     // Cad modalidade
     public static void cadastrarModalidade() {
-        System.out.print("Nome da modalidade: ");
-        String nome = entrada.nextLine();
-
-        System.out.print("Descricao: ");
-        String descricao = entrada.nextLine();
+        String nome = entradaTexto("Nome da modalidade: ");
+        String descricao = entradaTexto("Descricao: ");
 
         Modalidade modalidade = new Modalidade(sistema.listarModalidades().size() + 1, nome, descricao);
         sistema.cadModalidade(modalidade);
@@ -131,8 +119,7 @@ public class Main {
 
     // Cad instrutor
     public static void cadastrarInstrutor() {
-        System.out.print("Nome do instrutor: ");
-        String nome = entrada.nextLine();
+        String nome = entradaTexto("Nome do instrutor: ");
 
         Instrutor instrutor = new Instrutor(nome, sistema.listarInstrutores().size() + 1);
         sistema.cadInstrutor(instrutor);
@@ -155,15 +142,13 @@ public class Main {
             System.out.println(modalidade.getId() + " - " + modalidade.getNome());
         }
 
-        System.out.print("ID da modalidade: ");
-        int idModalidade = entrada.nextInt();
+        int idModalidade = entradaInteiro("ID da modalidade: ");
 
         // Busca modalidde
         Modalidade modalidade = sistema.buscarModalidade(idModalidade);
 
         if (modalidade == null) {
             System.out.println("Modalidade nao encontrada!");
-            entrada.nextLine();
             return;
         }
 
@@ -173,44 +158,30 @@ public class Main {
             System.out.println(instrutor.getID() + " - " + instrutor.getNome());
         }
 
-        System.out.print("ID do instrutor: ");
-        int idInstrutor = entrada.nextInt();
+        int idInstrutor = entradaInteiro("ID do instrutor: ");
 
         // Busca instrutor
         Instrutor instrutor = sistema.buscarInstrutor(idInstrutor);
 
         if (instrutor == null) {
             System.out.println("Instrutor nao encontrado!");
-            entrada.nextLine();
             return;
         }
 
         // Data e horario
-        System.out.print("Ano: ");
-        int ano = entrada.nextInt();
-
-        System.out.print("Mes: ");
-        int mes = entrada.nextInt();
-
-        System.out.print("Dia: ");
-        int dia = entrada.nextInt();
-
-        System.out.print("Hora: ");
-        int hora = entrada.nextInt();
-
-        System.out.print("Minuto: ");
-        int minuto = entrada.nextInt();
-
+        int ano = entradaInteiro("Ano: ");
+        int mes = entradaInteiro("Mes: ");
+        int dia = entradaInteiro("Dia: ");
+        int hora = entradaInteiro("Hora: ");
+        int minuto = entradaInteiro("Minuto: ");
         // Capacidade
-        System.out.print("Capacidade: ");
-        int capacidade = entrada.nextInt();
-        entrada.nextLine();
+        int capacidade = entradaInteiro("Capacidade: ");
 
         if (capacidade <= 0) {
             System.out.println("Capacidade invalida!");
             return;
         }
-
+        // Validar ou adicionar try/catch ao criar data
         LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, minuto);
 
         // Cria aula
@@ -251,5 +222,42 @@ public class Main {
         for (Aula aula : sistema.listarAulas()) {
             System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getInstrutor().getNome() + " - " + aula.getHorario() + " - Capacidade: " + aula.getCapacidade());
         }
+    }
+
+    /**
+     * Solicita entrada de texto do usuário.
+     * Se entrada do usuário vazio ou em branco é solicitado a entrada novamente.
+     */
+    private static String entradaTexto(String rotulo) {
+        String texto = null;
+        do {
+            System.out.print(rotulo);
+            texto = entrada.nextLine();
+        } while (isTextoInvalido(texto));
+        return texto;
+    }
+
+    /**
+     * Solicita entrada de inteiro do usuário.
+     * Se entrada não puder ser parseada para int é solicitado a entrada novamente.
+     */
+    private static int entradaInteiro(String rotulo) {
+        do {
+            System.out.print(rotulo);
+            String texto = entrada.nextLine();
+            try {
+                int valor = Integer.parseInt(texto);
+                return valor;
+            } catch (NumberFormatException  exception) {
+                System.out.println("   Entrada inválida, digite novamente");
+            }
+        } while (true);
+    }
+
+    private static boolean isTextoInvalido(String texto) {
+        boolean isInvalido = texto == null || texto.isBlank();
+        if (isInvalido)
+            System.out.println("   Entrada inválida, digite novamente");
+        return isInvalido;
     }
 }
