@@ -1,5 +1,6 @@
-
 package trabalhoPoo;
+
+import trabalhoPoo.exception.ArquivoException;
 import trabalhoPoo.exception.CriarRecursoException;
 
 import java.time.DateTimeException;
@@ -8,11 +9,17 @@ import java.time.LocalDateTime;
 
 public class Main {
 
-    static Scanner entrada = new Scanner(System.in);
-    static Sistema sistema = new Sistema();
+    private static Scanner entrada = new Scanner(System.in);
+    private static Sistema sistema;
 
     public static void main(String[] args) {
-        menu();
+        try {
+            sistema = new Sistema();
+            menu();
+        } catch (ArquivoException exception) {
+            System.out.printf("Falha no sistema, mensagem: %s%n", exception.getMessage());
+            System.out.println("Encerrando programa...");
+        }
     }
 
     // Menu

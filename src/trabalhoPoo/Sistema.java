@@ -1,6 +1,9 @@
 
 package trabalhoPoo;
 
+import trabalhoPoo.exception.EscreverArquivoException;
+import trabalhoPoo.exception.LerArquivoException;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,12 +23,12 @@ public class Sistema implements Gerenciavel {
     private static final Path AULAS_FILE_PATH = Path.of("dados/aulas.csv");
     private static final Path RESERVAS_FILE_PATH = Path.of("dados/reservas.csv");
 
-    private ArrayList<Aluno> alunos;
-    private ArrayList<Plano> planos;
-    private ArrayList<Modalidade> modalidades;
-    private ArrayList<Instrutor> instrutores;
-    private ArrayList<Aula> aulas;
-    private ArrayList<Reserva> reservas;
+    private final ArrayList<Aluno> alunos;
+    private final ArrayList<Plano> planos;
+    private final ArrayList<Modalidade> modalidades;
+    private final ArrayList<Instrutor> instrutores;
+    private final ArrayList<Aula> aulas;
+    private final ArrayList<Reserva> reservas;
 
     public Sistema() {
         this.planos = carregarPlanos();
@@ -44,7 +47,7 @@ public class Sistema implements Gerenciavel {
         try {
             Files.write(ALUNOS_FILE_PATH, alunosCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.out.println("Não foi possível salvar aluno");
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
     }
 
@@ -55,7 +58,7 @@ public class Sistema implements Gerenciavel {
         try {
             Files.write(PLANOS_FILE_PATH, planosCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.out.println("Não foi possível salvar plano");
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
     }
 
@@ -66,7 +69,7 @@ public class Sistema implements Gerenciavel {
         try {
             Files.write(MODALIDADES_FILE_PATH, modalidadesCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.out.println("Não foi possível salvar modalidade");
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
     }
 
@@ -77,7 +80,7 @@ public class Sistema implements Gerenciavel {
         try {
             Files.write(INSTRUTORES_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.out.println("Não foi possível salvar instrutor");
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
     }
 
@@ -88,7 +91,7 @@ public class Sistema implements Gerenciavel {
         try {
             Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.out.println("Não foi possível salvar aula");
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
     }
 
@@ -167,7 +170,6 @@ public class Sistema implements Gerenciavel {
     }
 
     private ArrayList<Plano> carregarPlanos() {
-        criarArquivo(PLANOS_FILE_PATH);
         try {
             // Arquivo planos.csv segue o padrão ID;NOME;DURACAO
             List<String> linhas = Files.readAllLines(PLANOS_FILE_PATH, StandardCharsets.UTF_8);
@@ -187,13 +189,11 @@ public class Sistema implements Gerenciavel {
                 .map(Optional::get)
                 .collect(Collectors.toCollection(ArrayList::new));
         } catch (IOException e) {
-            System.out.println("Falha ao ler arquivo.");
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
-        return new ArrayList<>();
     }
 
     private ArrayList<Aluno> carregarAlunos() {
-        criarArquivo(ALUNOS_FILE_PATH);
         try {
             // Arquivo alunos.csv segue o padrão ID;NOME;PLANO_ID
             List<String> linhas = Files.readAllLines(ALUNOS_FILE_PATH, StandardCharsets.UTF_8);
@@ -214,14 +214,13 @@ public class Sistema implements Gerenciavel {
                 .map(Optional::get)
                 .collect(Collectors.toCollection(ArrayList::new));
         } catch (IOException e) {
-            System.out.println("Falha ao ler arquivo.");
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
-        return new ArrayList<>();
     }
 
     private ArrayList<Modalidade> carregarModalidades() {
-        criarArquivo(MODALIDADES_FILE_PATH);
         try {
+            criarArquivo(MODALIDADES_FILE_PATH);
             // Arquivo modalidades.csv segue o padrão ID;NOME;DESCRICAO
             List<String> linhas = Files.readAllLines(MODALIDADES_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
@@ -240,14 +239,13 @@ public class Sistema implements Gerenciavel {
                 .map(Optional::get)
                 .collect(Collectors.toCollection(ArrayList::new));
         } catch (IOException e) {
-            System.out.println("Falha ao ler arquivo.");
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
-        return new ArrayList<>();
     }
 
     private ArrayList<Instrutor> carregarInstrutores() {
-        criarArquivo(INSTRUTORES_FILE_PATH);
         try {
+            criarArquivo(INSTRUTORES_FILE_PATH);
             // Arquivo instrutores.csv segue o padrão ID;NOME
             List<String> linhas = Files.readAllLines(INSTRUTORES_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
@@ -265,14 +263,13 @@ public class Sistema implements Gerenciavel {
                 .map(Optional::get)
                 .collect(Collectors.toCollection(ArrayList::new));
         } catch (IOException e) {
-            System.out.println("Falha ao ler arquivo.");
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
-        return new ArrayList<>();
     }
 
     private ArrayList<Aula> carregarAulas() {
-        criarArquivo(AULAS_FILE_PATH);
         try {
+            criarArquivo(AULAS_FILE_PATH);
             List<String> linhas = Files.readAllLines(AULAS_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
                 .map(linha -> {
@@ -295,14 +292,13 @@ public class Sistema implements Gerenciavel {
                 .map(Optional::get)
                 .collect(Collectors.toCollection(ArrayList::new));
         } catch (IOException e) {
-            System.out.println("Falha ao ler arquivo.");
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
-        return new ArrayList<>();
     }
 
     private ArrayList<Reserva> carregarReservas() {
-        criarArquivo(RESERVAS_FILE_PATH);
         try {
+            criarArquivo(RESERVAS_FILE_PATH);
             // Arquivo reservas.csv segue o padrão ID;ALUNO_ID;AULA_ID
             List<String> linhas = Files.readAllLines(RESERVAS_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
@@ -323,21 +319,15 @@ public class Sistema implements Gerenciavel {
                 .map(Optional::get)
                 .collect(Collectors.toCollection(ArrayList::new));
         } catch (IOException e) {
-            System.out.println("Falha ao ler arquivo.");
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
-        return new ArrayList<>();
     }
 
-    private void criarArquivo(Path path) {
-        try {
-            Files.createDirectories(path.getParent());
+    private void criarArquivo(Path path) throws IOException {
+        Files.createDirectories(path.getParent());
 
-            if (Files.notExists(path)) {
-                Files.createFile(path);
-            }
-        } catch (IOException e) {
-            // TODO: Adicionar tratamento para que o programa encerre caso não consiga criar os diretórios/arquivo.
-            System.out.println("ERRO: Falha ao criar diretório");
+        if (Files.notExists(path)) {
+            Files.createFile(path);
         }
     }
 }
