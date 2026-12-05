@@ -1,11 +1,16 @@
 package trabalhoPoo;
 
+import trabalhoPoo.util.ValidadorUtil;
+
 public class Modalidade {
 	
     private int id;
     private String nome;
     private String descricao;
     public Modalidade(int id, String nome, String descricao) {
+        ValidadorUtil.validarId(id);
+        ValidadorUtil.validarNome(nome);
+        ValidadorUtil.validarDescricao(descricao);
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;

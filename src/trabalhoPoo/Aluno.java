@@ -1,9 +1,12 @@
 package trabalhoPoo;
 
+import trabalhoPoo.util.ValidadorUtil;
+
 public class Aluno extends Pessoa {
 	private Plano plano;
 	public Aluno(int id, String nome, Plano plano) {
         super(nome, id);
+		ValidadorUtil.validarNotNull(plano, "Plano");
         this.plano = plano;
     }
 	public Plano getPlano() { 

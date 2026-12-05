@@ -1,5 +1,6 @@
 package trabalhoPoo;
 
+import trabalhoPoo.util.ValidadorUtil;
 import java.time.LocalDateTime;
 
 public class Aula {
@@ -11,10 +12,11 @@ public class Aula {
     private int capacidade;
     
     public Aula(int id, Modalidade modalidade, Instrutor instrutor, LocalDateTime horario, int capacidade) {
-        if (capacidade <= 0) {
-        	System.out.println("Capacidade deve ser positiva");
-        	return;
-        }
+        ValidadorUtil.validarId(id);
+        ValidadorUtil.validarCapacidade(capacidade);
+        ValidadorUtil.validarHorario(horario);
+        ValidadorUtil.validarNotNull(modalidade, "modalidade");
+        ValidadorUtil.validarNotNull(instrutor, "instrutor");
         this.id = id;
         this.modalidade = modalidade;
         this.instrutor = instrutor;

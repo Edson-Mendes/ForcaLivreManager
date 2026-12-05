@@ -1,5 +1,8 @@
 
 package trabalhoPoo;
+import trabalhoPoo.exception.CriarRecursoException;
+
+import java.time.DateTimeException;
 import java.util.Scanner;
 import java.time.LocalDateTime;
 
@@ -62,16 +65,17 @@ public class Main {
         String nome = entradaTexto("Nome do plano: ");
         int duracao = entradaInteiro("Duracao em dias: ");
 
-        // Validacao
-        if (duracao <= 0) {
-            System.out.println("Duracao invalida!");
-            return;
+        try {
+            Plano plano = new Plano(sistema.listarPlanos().size() + 1, nome, duracao);
+            sistema.cadPlano(plano);
+
+            System.out.println("Plano cadastrado!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+            // Nome abaixo apenas de exemplo
+            // LogService.cadastrarErro(exception);
         }
-
-        Plano plano = new Plano(sistema.listarPlanos().size() + 1, nome, duracao);
-        sistema.cadPlano(plano);
-
-        System.out.println("Plano cadastrado!");
     }
 
     // Cad aluno
@@ -100,10 +104,15 @@ public class Main {
             return;
         }
 
-        Aluno aluno = new Aluno(sistema.listarAlunos().size() + 1, nome, plano);
-        sistema.cadAluno(aluno);
+        try {
+            Aluno aluno = new Aluno(sistema.listarAlunos().size() + 1, nome, plano);
+            sistema.cadAluno(aluno);
 
-        System.out.println("Aluno cadastrado!");
+            System.out.println("Aluno cadastrado!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
     // Cad modalidade
@@ -111,20 +120,30 @@ public class Main {
         String nome = entradaTexto("Nome da modalidade: ");
         String descricao = entradaTexto("Descricao: ");
 
-        Modalidade modalidade = new Modalidade(sistema.listarModalidades().size() + 1, nome, descricao);
-        sistema.cadModalidade(modalidade);
+        try {
+            Modalidade modalidade = new Modalidade(sistema.listarModalidades().size() + 1, nome, descricao);
+            sistema.cadModalidade(modalidade);
 
-        System.out.println("Modalidade cadastrada!");
+            System.out.println("Modalidade cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
     // Cad instrutor
     public static void cadastrarInstrutor() {
         String nome = entradaTexto("Nome do instrutor: ");
 
-        Instrutor instrutor = new Instrutor(nome, sistema.listarInstrutores().size() + 1);
-        sistema.cadInstrutor(instrutor);
+        try {
+            Instrutor instrutor = new Instrutor(nome, sistema.listarInstrutores().size() + 1);
+            sistema.cadInstrutor(instrutor);
 
-        System.out.println("Instrutor cadastrado!");
+            System.out.println("Instrutor cadastrado!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
     // Cad aula
@@ -177,18 +196,21 @@ public class Main {
         // Capacidade
         int capacidade = entradaInteiro("Capacidade: ");
 
-        if (capacidade <= 0) {
-            System.out.println("Capacidade invalida!");
-            return;
+        try {
+            // Validar ou adicionar try/catch ao criar data
+            LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, minuto);
+
+            // Cria aula
+            Aula aula = new Aula(sistema.listarAulas().size() + 1, modalidade, instrutor, horario, capacidade);
+            sistema.cadAula(aula);
+
+            System.out.println("Aula cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        } catch (DateTimeException expection) {
+            System.out.println("Valor inválido para horario da aula");
         }
-        // Validar ou adicionar try/catch ao criar data
-        LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, minuto);
-
-        // Cria aula
-        Aula aula = new Aula(sistema.listarAulas().size() + 1, modalidade, instrutor, horario, capacidade);
-        sistema.cadAula(aula);
-
-        System.out.println("Aula cadastrada!");
     }
 
     public static void listar() {
