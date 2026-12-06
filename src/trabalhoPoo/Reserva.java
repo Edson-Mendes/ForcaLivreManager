@@ -30,4 +30,17 @@ public class Reserva {
     }
     public void registrarPresenca() {
     	presente = true; }
+
+    public String toCsv() {
+        return "%d;%d;%d;%b".formatted(this.id, this.getAluno().getId(), this.getAula().getId(), this.presente);
+    }
+
+    @Override
+    public String toString() {
+        return "%d - %s - %s - %s"
+            .formatted(this.id,
+                this.aluno.getNome(),
+                this.getAula().getModalidade().getNome(),
+                this.getAula().getHorario());
+    }
 }

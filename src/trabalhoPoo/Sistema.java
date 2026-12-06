@@ -86,10 +86,22 @@ public class Sistema implements Gerenciavel {
 
     @Override
     public void cadAula(Aula aula) {
+        // TODO: Validar conflito de horário das aulas.
         aulas.add(aula);
         List<String> aulasCsv = aulas.stream().map(Aula::toCsv).toList();
         try {
             Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
+        }
+    }
+
+    @Override
+    public void cadReserva(Reserva reserva) {
+        reservas.add(reserva);
+        List<String> reservasCsv = reservas.stream().map(Reserva::toCsv).toList();
+        try {
+            Files.write(RESERVAS_FILE_PATH, reservasCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
@@ -144,7 +156,7 @@ public class Sistema implements Gerenciavel {
 
     public Instrutor buscarInstrutor(int id) {
         for (Instrutor instrutor : instrutores) {
-            if (instrutor.getID() == id) {
+            if (instrutor.getId() == id) {
                 return instrutor;
             }
         }
@@ -153,7 +165,7 @@ public class Sistema implements Gerenciavel {
 
     public Aluno buscarAluno(int id) {
         for (Aluno aluno : alunos) {
-            if (aluno.getID() == id) {
+            if (aluno.getId() == id) {
                 return aluno;
             }
         }
@@ -308,6 +320,7 @@ public class Sistema implements Gerenciavel {
                         int id = Integer.parseInt(dados[0]);
                         int alunoId = Integer.parseInt(dados[1]);
                         int aulaId = Integer.parseInt(dados[2]);
+                        boolean presente = Boolean.parseBoolean(dados[3]);
                         Aula aula = buscarAula(aulaId);
                         Aluno aluno = buscarAluno(alunoId);
                         return Optional.of(new Reserva(id, aluno, aula));

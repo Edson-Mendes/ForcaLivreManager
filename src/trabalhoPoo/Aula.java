@@ -41,7 +41,7 @@ public class Aula {
 
     public String toCsv() {
         return "%d;%s;%d;%d;%d".formatted(
-            this.id, this.horario, this.capacidade, this.modalidade.getId(), this.instrutor.getID());
+            this.id, this.horario, this.capacidade, this.modalidade.getId(), this.instrutor.getId());
     }
 }
 

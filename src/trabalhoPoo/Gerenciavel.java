@@ -7,6 +7,7 @@ public interface Gerenciavel {
     void cadModalidade(Modalidade modalidade);
     void cadInstrutor(Instrutor instrutor);
     void cadAula(Aula aula);
+    void cadReserva(Reserva reserva);
     List<Aluno> listarAlunos();
     List<Plano> listarPlanos();
     List<Modalidade> listarModalidades();

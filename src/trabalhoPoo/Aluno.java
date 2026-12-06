@@ -17,6 +17,6 @@ public class Aluno extends Pessoa {
 	}
 
     public String toCsv() {
-		return "%d;%s;%d".formatted(this.getID(), this.getNome(), this.plano.getId());
+		return "%d;%s;%d".formatted(this.getId(), this.getNome(), this.plano.getId());
     }
 }

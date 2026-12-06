@@ -7,6 +7,6 @@ public class Instrutor extends Pessoa {
 	 }
 
 	public String toCsv() {
-		return "%d;%s".formatted(this.getID(), this.getNome());
+		return "%d;%s".formatted(this.getId(), this.getNome());
 	}
 }

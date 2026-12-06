@@ -14,7 +14,7 @@ public abstract class Pessoa {
         this.nome = nome;
     }
 
-    public int getID() {
+    public int getId() {
         return id;
     }
 

@@ -33,7 +33,8 @@ public class Main {
             System.out.println("3 - Cadastrar modalidade");
             System.out.println("4 - Cadastrar instrutor");
             System.out.println("5 - Cadastrar aula");
-            System.out.println("6 - Listar cadastros");
+            System.out.println("6 - Cadastrar reserva");
+            System.out.println("7 - Listar cadastros");
             System.out.println("0 - Sair");
 
             opcao = entradaInteiro("Opcao: ");
@@ -55,6 +56,9 @@ public class Main {
                     cadastrarAula();
                     break;
                 case 6:
+                    cadastrarReserva();
+                    break;
+                case 7:
                     listar();
                     break;
                 case 0:
@@ -181,7 +185,7 @@ public class Main {
         // Lista instrutores
         System.out.println("\nInstrutores:");
         for (Instrutor instrutor : sistema.listarInstrutores()) {
-            System.out.println(instrutor.getID() + " - " + instrutor.getNome());
+            System.out.println(instrutor.getId() + " - " + instrutor.getNome());
         }
 
         int idInstrutor = entradaInteiro("ID do instrutor: ");
@@ -220,6 +224,47 @@ public class Main {
         }
     }
 
+    private static void cadastrarReserva() {
+        if (sistema.listarAulas().isEmpty() || sistema.listarAlunos().isEmpty()) {
+            System.out.println("Cadastre aulas e alunos primeiro!");
+            return;
+        }
+        System.out.println("\nAlunos:");
+        for (Aluno aluno : sistema.listarAlunos()) {
+            System.out.println(aluno.getId() + " - " + aluno.getNome());
+        }
+
+        int idAluno = entradaInteiro("ID da aluno: ");
+        Aluno aluno = sistema.buscarAluno(idAluno);
+
+        if (aluno == null) {
+            System.out.println("Aluno não encontrado!");
+            return;
+        }
+
+        System.out.println("\nAulas:");
+        for (Aula aula : sistema.listarAulas()) {
+            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getHorario());
+        }
+
+        int idAula = entradaInteiro("ID da aula: ");
+        Aula aula = sistema.buscarAula(idAula);
+        // TODO: Validar se a aula tem vaga
+        if (aula == null) {
+            System.out.println("Aluno não encontrado!");
+            return;
+        }
+
+        try {
+            Reserva reserva = new Reserva(sistema.listarReservas().size() + 1, aluno, aula);
+            sistema.cadReserva(reserva);
+            System.out.println("Reserva cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
+    }
+
     public static void listar() {
 
         // Planos
@@ -231,7 +276,7 @@ public class Main {
         // Alunos
         System.out.println("\n=== ALUNOS ===");
         for (Aluno aluno : sistema.listarAlunos()) {
-            System.out.println(aluno.getID() + " - " + aluno.getNome() + " - Plano: " + aluno.getPlano().getNome());
+            System.out.println(aluno.getId() + " - " + aluno.getNome() + " - Plano: " + aluno.getPlano().getNome());
         }
 
         // Modalidades
@@ -243,13 +288,19 @@ public class Main {
         // Instrutores
         System.out.println("\n=== INSTRUTORES ===");
         for (Instrutor instrutor : sistema.listarInstrutores()) {
-            System.out.println(instrutor.getID() + " - " + instrutor.getNome());
+            System.out.println(instrutor.getId() + " - " + instrutor.getNome());
         }
 
         // Aulas
         System.out.println("\n=== AULAS ===");
         for (Aula aula : sistema.listarAulas()) {
             System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getInstrutor().getNome() + " - " + aula.getHorario() + " - Capacidade: " + aula.getCapacidade());
+        }
+
+        // Reservas
+        System.out.println("\n=== RESERVAS ===");
+        for (Reserva reserva : sistema.listarReservas()) {
+            System.out.println(reserva);
         }
     }
 
