@@ -192,7 +192,7 @@ public class Main {
 
         // Busca instrutor
         Instrutor instrutor = sistema.buscarInstrutor(idInstrutor);
-
+        // TODO: Validar se o instrutor tem outra aula no mesmo horário
         if (instrutor == null) {
             System.out.println("Instrutor nao encontrado!");
             return;
@@ -252,6 +252,11 @@ public class Main {
         // TODO: Validar se a aula tem vaga
         if (aula == null) {
             System.out.println("Aluno não encontrado!");
+            return;
+        }
+
+        if (sistema.existeReserva(aluno, aula)) {
+            System.out.printf("%s já tem reserva nessa aula!%n", aluno.getNome());
             return;
         }
 

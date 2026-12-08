@@ -343,4 +343,14 @@ public class Sistema implements Gerenciavel {
             Files.createFile(path);
         }
     }
+
+    /**
+     * Retorna true se existe reserva do aluno para aula informada.
+     */
+    public boolean existeReserva(Aluno aluno, Aula aula) {
+        for (Reserva reserva : this.reservas) {
+            if (reserva.getAluno().equals(aluno) && reserva.getAula().equals(aula)) return true;
+        }
+        return false;
+    }
 }
