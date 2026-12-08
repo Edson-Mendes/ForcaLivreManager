@@ -4,6 +4,7 @@ import trabalhoPoo.exception.ArquivoException;
 import trabalhoPoo.exception.CriarRecursoException;
 
 import java.time.DateTimeException;
+import java.util.List;
 import java.util.Scanner;
 import java.time.LocalDateTime;
 
@@ -34,7 +35,8 @@ public class Main {
             System.out.println("4 - Cadastrar instrutor");
             System.out.println("5 - Cadastrar aula");
             System.out.println("6 - Cadastrar reserva");
-            System.out.println("7 - Listar cadastros");
+            System.out.println("7 - Preencher presenças");
+            System.out.println("8 - Listar cadastros");
             System.out.println("0 - Sair");
 
             opcao = entradaInteiro("Opcao: ");
@@ -59,6 +61,9 @@ public class Main {
                     cadastrarReserva();
                     break;
                 case 7:
+                    preencherPresencas();
+                    break;
+                case 8:
                     listar();
                     break;
                 case 0:
@@ -251,7 +256,7 @@ public class Main {
         Aula aula = sistema.buscarAula(idAula);
         // TODO: Validar se a aula tem vaga
         if (aula == null) {
-            System.out.println("Aluno não encontrado!");
+            System.out.println("Aula não encontrado!");
             return;
         }
 
@@ -306,6 +311,35 @@ public class Main {
         System.out.println("\n=== RESERVAS ===");
         for (Reserva reserva : sistema.listarReservas()) {
             System.out.println(reserva);
+        }
+    }
+
+    public static void preencherPresencas() {
+        if (sistema.listarAulas().isEmpty()) {
+            System.out.println("Cadastre aulas primeiro!");
+            return;
+        }
+
+        System.out.println("\nAulas:");
+        for (Aula aula : sistema.listarAulas()) {
+            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getHorario());
+        }
+        int idAula = entradaInteiro("ID da aula: ");
+
+        Aula aula = sistema.buscarAula(idAula);
+        if (aula == null) {
+            System.out.println("Aula não encontrado!");
+            return;
+        }
+
+        List<Reserva> aulaReservas = sistema.listarReservas().stream()
+            .filter(reserva -> reserva.getAula().equals(aula)).toList();
+
+        System.out.println("\nAulas:");
+        for (Reserva reserva : aulaReservas) {
+            String resposta = entradaTexto("%s está presente? (s/n): ".formatted(reserva.getAluno().getNome()));
+            if (resposta.equalsIgnoreCase("s"))
+                reserva.registrarPresenca();
         }
     }
 

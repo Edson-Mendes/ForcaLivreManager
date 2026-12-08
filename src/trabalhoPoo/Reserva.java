@@ -37,10 +37,11 @@ public class Reserva {
 
     @Override
     public String toString() {
-        return "%d - %s - %s - %s"
+        return "%d - %s - %s - %s - presente: %b"
             .formatted(this.id,
                 this.aluno.getNome(),
                 this.getAula().getModalidade().getNome(),
-                this.getAula().getHorario());
+                this.getAula().getHorario(),
+                this.presente);
     }
 }
