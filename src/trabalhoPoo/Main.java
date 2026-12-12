@@ -4,9 +4,9 @@ import trabalhoPoo.exception.ArquivoException;
 import trabalhoPoo.exception.CriarRecursoException;
 
 import java.time.DateTimeException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
-import java.time.LocalDateTime;
 
 public class Main {
 
@@ -208,16 +208,15 @@ public class Main {
         int mes = entradaInteiro("Mes: ");
         int dia = entradaInteiro("Dia: ");
         int hora = entradaInteiro("Hora: ");
-        int minuto = entradaInteiro("Minuto: ");
+        int duracaoHoras = entradaInteiro("Duração (horas): ");
         // Capacidade
         int capacidade = entradaInteiro("Capacidade: ");
 
         try {
-            // Validar ou adicionar try/catch ao criar data
-            LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, minuto);
+            LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, 0);
 
             // Cria aula
-            Aula aula = new Aula(sistema.listarAulas().size() + 1, modalidade, instrutor, horario, capacidade);
+            Aula aula = new Aula(sistema.listarAulas().size() + 1, modalidade, instrutor, horario, duracaoHoras, capacidade);
             sistema.cadAula(aula);
 
             System.out.println("Aula cadastrada!");
@@ -304,7 +303,7 @@ public class Main {
         // Aulas
         System.out.println("\n=== AULAS ===");
         for (Aula aula : sistema.listarAulas()) {
-            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getInstrutor().getNome() + " - " + aula.getHorario() + " - Capacidade: " + aula.getCapacidade());
+            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getInstrutor().getNome() + " - " + aula.getHorario() + " - Duração (horas): " + aula.getDuracaoHoras() + " - Capacidade: " + aula.getCapacidade());
         }
 
         // Reservas
@@ -367,7 +366,7 @@ public class Main {
             try {
                 int valor = Integer.parseInt(texto);
                 return valor;
-            } catch (NumberFormatException  exception) {
+            } catch (NumberFormatException exception) {
                 System.out.println("   Entrada inválida, digite novamente");
             }
         } while (true);

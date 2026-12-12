@@ -286,16 +286,17 @@ public class Sistema implements Gerenciavel {
             return linhas.stream()
                 .map(linha -> {
                     try {
-                        // Arquivo aulas.csv segue o padrão ID;HORARIO;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID
+                        // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID
                         String[] dados = linha.split(";");
                         int id = Integer.parseInt(dados[0]);
                         LocalDateTime horario = LocalDateTime.parse(dados[1]);
-                        int capacidade = Integer.parseInt(dados[2]);
-                        int modalidadeId = Integer.parseInt(dados[3]);
-                        int instrutorId = Integer.parseInt(dados[4]);
+                        int duracaoHoras = Integer.parseInt(dados[2]);
+                        int capacidade = Integer.parseInt(dados[3]);
+                        int modalidadeId = Integer.parseInt(dados[4]);
+                        int instrutorId = Integer.parseInt(dados[5]);
                         Modalidade modalidade = buscarModalidade(modalidadeId);
                         Instrutor instrutor = buscarInstrutor(instrutorId);
-                        return Optional.of(new Aula(id, modalidade, instrutor, horario, capacidade));
+                        return Optional.of(new Aula(id, modalidade, instrutor, horario, duracaoHoras, capacidade));
                     } catch (Exception e) {
                         return Optional.<Aula>empty();
                     }
