@@ -214,12 +214,10 @@ public class Main {
 
         try {
             LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, 0);
-
             // Cria aula
             Aula aula = new Aula(sistema.listarAulas().size() + 1, modalidade, instrutor, horario, duracaoHoras, capacidade);
-            sistema.cadAula(aula);
 
-            System.out.println("Aula cadastrada!");
+            sistema.cadAula(aula);
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.

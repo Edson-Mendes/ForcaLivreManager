@@ -2,6 +2,7 @@ package trabalhoPoo;
 
 import trabalhoPoo.util.ValidadorUtil;
 import java.time.LocalDateTime;
+import java.time.chrono.ChronoLocalDateTime;
 
 public class Aula {
 	
@@ -49,6 +50,10 @@ public class Aula {
     public String toCsv() {
         return "%d;%s;%d;%d;%d;%d".formatted(
             this.id, this.horario, this.duracaoHoras, this.capacidade, this.modalidade.getId(), this.instrutor.getId());
+    }
+
+    public LocalDateTime getHorarioFim() {
+        return this.horario.plusHours(this.duracaoHoras);
     }
 }
 

@@ -86,11 +86,19 @@ public class Sistema implements Gerenciavel {
 
     @Override
     public void cadAula(Aula aula) {
-        // TODO: Validar conflito de horário das aulas.
+        for (Aula aulaSalva : aulas) {
+            if (isAulasColidem(aula, aulaSalva)) {
+                System.out.println("Colisão de horário! ");
+                System.out.printf("\tCom a aula: %s%n", aulaSalva.toString());
+                return;
+            }
+        }
+
         aulas.add(aula);
         List<String> aulasCsv = aulas.stream().map(Aula::toCsv).toList();
         try {
             Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
+            System.out.println("Aula cadastrada!");
         } catch (IOException e) {
             throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
         }
@@ -353,5 +361,15 @@ public class Sistema implements Gerenciavel {
             if (reserva.getAluno().equals(aluno) && reserva.getAula().equals(aula)) return true;
         }
         return false;
+    }
+
+    /**
+     * Retorna true se os horários das aulas colidem.
+     */
+    private boolean isAulasColidem(Aula aula, Aula aulaSalva) {
+        return !(aula.getHorario().equals(aulaSalva.getHorarioFim()) ||
+                 aula.getHorario().isAfter(aulaSalva.getHorarioFim()) ||
+                 aulaSalva.getHorario().equals(aula.getHorarioFim()) ||
+                 aulaSalva.getHorario().isAfter(aula.getHorarioFim()));
     }
 }
