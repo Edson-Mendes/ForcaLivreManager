@@ -129,7 +129,7 @@ classDiagram
 ## Funcionalidades
 
 #### Cadastro de aula
-- Cadastra uma aula informando: modalidade, instrutor, horário, duração em horas e capacidade.
+- Cadastra uma aula informando: ID da modalidade, ID do instrutor, horário, duração em horas e capacidade.
 - Validações
   - Modalidade não deve ser null
   - Instrutor não deve ser null
@@ -139,3 +139,12 @@ classDiagram
   - O horário de início e fim da aula não deve colidir com horários de outras aulas.
   - O horário de início PODE ser igual ao horário de fim de outra aula.
   - O horário de fim PODE ser igual ao horário de início de outra aula.
+
+#### Cadastro de reserva
+- Cadastra uma reserva em uma aula informando: ID da aula e ID do aluno
+- Validações
+  - Aula não deve ser null
+  - Aluno não deve ser null
+  - O plano do aluno deve estar ativo
+  - Aluno não deve possuir reserva nessa aula
+  - Aula deve possuir vaga
