@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,7 @@ public class Sistema implements Gerenciavel {
     private static final Path AULAS_FILE_PATH = Path.of("dados/aulas.csv");
     private static final Path RESERVAS_FILE_PATH = Path.of("dados/reservas.csv");
     private static final String PLANOS_HEADER = "ID;NOME;DURACAO";
-    private static final String ALUNOS_HEADER = "ID;NOME;PLANO_ID";
+    private static final String ALUNOS_HEADER = "ID;NOME;PLANO_ID;INICIO_PLANO";
     private static final String MODALIDADES_HEADER = "ID;NOME;DESCRICAO";
     private static final String INSTRUTOR_HEADER = "ID;NOME";
     private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID";
@@ -253,7 +254,8 @@ public class Sistema implements Gerenciavel {
                         String nome = dados[1];
                         int planoId = Integer.parseInt(dados[2]);
                         Plano plano = buscarPlano(planoId);
-                        return Optional.of(new Aluno(id, nome, plano));
+                        LocalDate inicioPlano = LocalDate.parse(dados[3]);
+                        return Optional.of(new Aluno(id, nome, plano, inicioPlano));
                     } catch (Exception e) {
                         return Optional.<Aluno>empty();
                     }
@@ -403,5 +405,10 @@ public class Sistema implements Gerenciavel {
                  aula.getHorario().isAfter(aulaSalva.getHorarioFim()) ||
                  aulaSalva.getHorario().equals(aula.getHorarioFim()) ||
                  aulaSalva.getHorario().isAfter(aula.getHorarioFim()));
+    }
+
+    public List<Aluno> listarAlunosAtivos() {
+        return this.alunos.stream().filter(aluno -> aluno.getContrato().isAtivo())
+            .toList();
     }
 }

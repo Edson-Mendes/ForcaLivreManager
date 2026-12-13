@@ -4,6 +4,7 @@ import trabalhoPoo.exception.ArquivoException;
 import trabalhoPoo.exception.CriarRecursoException;
 
 import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
@@ -121,7 +122,7 @@ public class Main {
         }
 
         try {
-            Aluno aluno = new Aluno(sistema.listarAlunos().size() + 1, nome, plano);
+            Aluno aluno = new Aluno(sistema.listarAlunos().size() + 1, nome, plano, LocalDate.now());
             sistema.cadAluno(aluno);
 
             System.out.println("Aluno cadastrado!");
@@ -232,7 +233,7 @@ public class Main {
             return;
         }
         System.out.println("\nAlunos:");
-        for (Aluno aluno : sistema.listarAlunos()) {
+        for (Aluno aluno : sistema.listarAlunosAtivos()) {
             System.out.println(aluno.getId() + " - " + aluno.getNome());
         }
 
@@ -241,6 +242,10 @@ public class Main {
 
         if (aluno == null) {
             System.out.println("Aluno não encontrado!");
+            return;
+        }
+        if (!aluno.getContrato().isAtivo()) {
+            System.out.printf("Plano do aluno %s está VENCIDO%n", aluno.getNome());
             return;
         }
 
@@ -286,7 +291,7 @@ public class Main {
         // Alunos
         System.out.println("\n=== ALUNOS ===");
         for (Aluno aluno : sistema.listarAlunos()) {
-            System.out.println(aluno.getId() + " - " + aluno.getNome() + " - Plano: " + aluno.getPlano().getNome());
+            System.out.println(aluno);
         }
 
         // Modalidades
