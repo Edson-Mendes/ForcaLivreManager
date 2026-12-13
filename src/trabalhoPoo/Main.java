@@ -246,14 +246,17 @@ public class Main {
 
         System.out.println("\nAulas:");
         for (Aula aula : sistema.listarAulas()) {
-            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getHorario());
+            System.out.printf("%s - Vagas: %d%n", aula, sistema.contarVagas(aula));
         }
 
         int idAula = entradaInteiro("ID da aula: ");
         Aula aula = sistema.buscarAula(idAula);
-        // TODO: Validar se a aula tem vaga
         if (aula == null) {
             System.out.println("Aula não encontrado!");
+            return;
+        }
+        if (sistema.contarVagas(aula) == 0) {
+            System.out.println("Essa aula não possui vagas!");
             return;
         }
 

@@ -209,6 +209,10 @@ public class Sistema implements Gerenciavel {
             .count();
     }
 
+    public long contarVagas(Aula aula) {
+        return aula.getCapacidade() - this.contarReservas(aula);
+    }
+
     private ArrayList<Plano> carregarPlanos() {
         try {
             criarArquivo(PLANOS_FILE_PATH);
