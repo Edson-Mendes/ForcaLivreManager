@@ -300,7 +300,7 @@ public class Main {
         }
 
         if (sistema.existeReserva(aluno, aula)) {
-            System.out.printf("%s já tem reserva nessa aula!%n", aluno.getNome());
+            System.out.printf("%s já possui reserva para o mesmo horário!%n", aluno.getNome());
             return;
         }
 

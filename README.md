@@ -137,22 +137,22 @@ classDiagram
   - duração em horas
   - capacidade
 - Validações
-  - Modalidade não deve ser null
-  - Instrutor não deve ser null
-  - Sala não deve ser null
-  - Horário não deve ser anterior ao horário atual
+  - Modalidade NÃO deve ser null
+  - Instrutor NÃO deve ser null
+  - Sala NÃO deve ser null
+  - Horário NÃO deve ser anterior ao horário atual
   - Duração em horas deve ser positiva
   - Capacidade deve ser positiva
-  - A sala não deve estar com aula marcada no mesmo horário
-  - O instrutor não deve ter outra aula no mesmo horário
+  - A sala NÃO deve estar com aula marcada no mesmo horário
+  - O instrutor NÃO deve ter outra aula no mesmo horário
   - O horário de início PODE ser igual ao horário de fim de outra aula.
   - O horário de fim PODE ser igual ao horário de início de outra aula.
 
 #### Cadastro de reserva
 - Cadastra uma reserva em uma aula informando: ID da aula e ID do aluno
 - Validações
-  - Aula não deve ser null
-  - Aluno não deve ser null
+  - Aula NÃO deve ser null
+  - Aluno NÃO deve ser null
   - O plano do aluno deve estar ativo
-  - Aluno não deve possuir reserva nessa aula
+  - Aluno NÃO deve possuir reserva no mesmo horário
   - Aula deve possuir vaga

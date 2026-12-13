@@ -451,13 +451,11 @@ public class Sistema implements Gerenciavel {
     }
 
     /**
-     * Retorna true se existe reserva do aluno para aula informada.
+     * Retorna true se existe reserva do aluno no mesmo horário.
      */
     public boolean existeReserva(Aluno aluno, Aula aula) {
-        for (Reserva reserva : this.reservas) {
-            if (reserva.getAluno().equals(aluno) && reserva.getAula().equals(aula)) return true;
-        }
-        return false;
+        return this.reservas.stream().anyMatch(reserva -> reserva.getAluno().equals(aluno) &&
+                                                          isAulasColidem(aula, reserva.getAula()));
     }
 
     /**
