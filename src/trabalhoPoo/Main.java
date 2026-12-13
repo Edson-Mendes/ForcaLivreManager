@@ -1,5 +1,6 @@
 package trabalhoPoo;
 
+import trabalhoPoo.domain.Sala;
 import trabalhoPoo.exception.ArquivoException;
 import trabalhoPoo.exception.CriarRecursoException;
 
@@ -34,10 +35,11 @@ public class Main {
             System.out.println("2 - Cadastrar aluno");
             System.out.println("3 - Cadastrar modalidade");
             System.out.println("4 - Cadastrar instrutor");
-            System.out.println("5 - Cadastrar aula");
-            System.out.println("6 - Cadastrar reserva");
-            System.out.println("7 - Preencher presenças");
-            System.out.println("8 - Listar cadastros");
+            System.out.println("5 - Cadastrar sala");
+            System.out.println("6 - Cadastrar aula");
+            System.out.println("7 - Cadastrar reserva");
+            System.out.println("8 - Preencher presenças");
+            System.out.println("9 - Listar cadastros");
             System.out.println("0 - Sair");
 
             opcao = entradaInteiro("Opcao: ");
@@ -56,15 +58,18 @@ public class Main {
                     cadastrarInstrutor();
                     break;
                 case 5:
-                    cadastrarAula();
+                    cadastrarSala();
                     break;
                 case 6:
-                    cadastrarReserva();
+                    cadastrarAula();
                     break;
                 case 7:
-                    preencherPresencas();
+                    cadastrarReserva();
                     break;
                 case 8:
+                    preencherPresencas();
+                    break;
+                case 9:
                     listar();
                     break;
                 case 0:
@@ -163,12 +168,29 @@ public class Main {
         }
     }
 
+    // Cad Sala
+    public static void cadastrarSala() {
+        String nome = entradaTexto("Nome da sala: ");
+
+        try {
+            Sala sala = new Sala(sistema.listarSalas().size() + 1, nome );
+            sistema.cadSala(sala);
+
+            System.out.println("Sala cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
+    }
+
     // Cad aula
     public static void cadastrarAula() {
 
         // Verifica
-        if (sistema.listarModalidades().isEmpty() || sistema.listarInstrutores().isEmpty()) {
-            System.out.println("Cadastre modalidades e instrutores primeiro!");
+        if (sistema.listarModalidades().isEmpty() ||
+            sistema.listarInstrutores().isEmpty() ||
+            sistema.listarSalas().isEmpty()) {
+            System.out.println("Cadastre modalidades, instrutores e salas primeiro!");
             return;
         }
 
@@ -204,6 +226,18 @@ public class Main {
             return;
         }
 
+        // Lista salas
+        System.out.println("\nSalas:");
+        for (Sala sala : sistema.listarSalas()) {
+            System.out.println(sala);
+        }
+        int idSala = entradaInteiro("ID da sala: ");
+        Sala sala = sistema.buscarSala(idSala);
+        if (sala == null) {
+            System.out.println("Sala não encontrada!");
+            return;
+        }
+
         // Data e horario
         int ano = entradaInteiro("Ano: ");
         int mes = entradaInteiro("Mes: ");
@@ -216,7 +250,7 @@ public class Main {
         try {
             LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, 0);
             // Cria aula
-            Aula aula = new Aula(sistema.listarAulas().size() + 1, modalidade, instrutor, horario, duracaoHoras, capacidade);
+            Aula aula = new Aula(sistema.listarAulas().size() + 1, sala, modalidade, instrutor, horario, duracaoHoras, capacidade);
 
             sistema.cadAula(aula);
         } catch (CriarRecursoException exception) {
@@ -304,6 +338,12 @@ public class Main {
         System.out.println("\n=== INSTRUTORES ===");
         for (Instrutor instrutor : sistema.listarInstrutores()) {
             System.out.println(instrutor.getId() + " - " + instrutor.getNome());
+        }
+
+        // Salas
+        System.out.println("\n=== SALAS ===");
+        for (Sala sala : sistema.listarSalas()) {
+            System.out.println(sala);
         }
 
         // Aulas

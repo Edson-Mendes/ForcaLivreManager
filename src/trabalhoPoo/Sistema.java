@@ -1,6 +1,7 @@
 
 package trabalhoPoo;
 
+import trabalhoPoo.domain.Sala;
 import trabalhoPoo.exception.EscreverArquivoException;
 import trabalhoPoo.exception.LerArquivoException;
 
@@ -24,12 +25,14 @@ public class Sistema implements Gerenciavel {
     private static final Path INSTRUTORES_FILE_PATH = Path.of("dados/instrutores.csv");
     private static final Path AULAS_FILE_PATH = Path.of("dados/aulas.csv");
     private static final Path RESERVAS_FILE_PATH = Path.of("dados/reservas.csv");
+    private static final Path SALAS_FILE_PATH = Path.of("dados/salas.csv");
     private static final String PLANOS_HEADER = "ID;NOME;DURACAO";
     private static final String ALUNOS_HEADER = "ID;NOME;PLANO_ID;INICIO_PLANO";
     private static final String MODALIDADES_HEADER = "ID;NOME;DESCRICAO";
-    private static final String INSTRUTOR_HEADER = "ID;NOME";
-    private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID";
+    private static final String INSTRUTORES_HEADER = "ID;NOME";
+    private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID";
     private static final String RESERVAS_HEADER = "ID;ALUNO_ID;AULA_ID;IS_PRESENTE";
+    private static final String SALAS_HEADER = "ID;NOME";
 
     private final ArrayList<Aluno> alunos;
     private final ArrayList<Plano> planos;
@@ -37,12 +40,14 @@ public class Sistema implements Gerenciavel {
     private final ArrayList<Instrutor> instrutores;
     private final ArrayList<Aula> aulas;
     private final ArrayList<Reserva> reservas;
+    private final List<Sala> salas;
 
     public Sistema() {
         this.planos = carregarPlanos();
         this.alunos = carregarAlunos();
         this.modalidades = carregarModalidades();
         this.instrutores = carregarInstrutores();
+        this.salas = carregarSalas();
         this.aulas = carregarAulas();
         this.reservas = carregarReservas();
     }
@@ -88,12 +93,24 @@ public class Sistema implements Gerenciavel {
     public void cadInstrutor(Instrutor instrutor) {
         instrutores.add(instrutor);
         List<String> instrutoresCsv = Stream
-            .concat(Stream.of(INSTRUTOR_HEADER), instrutores.stream().map(Instrutor::toCsv))
+            .concat(Stream.of(INSTRUTORES_HEADER), instrutores.stream().map(Instrutor::toCsv))
             .toList();
         try {
             Files.write(INSTRUTORES_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
+            throw new EscreverArquivoException("Não foi possível salvar instrutor: %s".formatted(e.getMessage()));
+        }
+    }
+
+    public void cadSala(Sala sala) {
+        salas.add(sala);
+        List<String> instrutoresCsv = Stream
+            .concat(Stream.of(SALAS_HEADER), salas.stream().map(Sala::toCsv))
+            .toList();
+        try {
+            Files.write(SALAS_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new EscreverArquivoException("Não foi possível salvar sala: %s".formatted(e.getMessage()));
         }
     }
 
@@ -101,9 +118,16 @@ public class Sistema implements Gerenciavel {
     public void cadAula(Aula aula) {
         for (Aula aulaSalva : aulas) {
             if (isAulasColidem(aula, aulaSalva)) {
-                System.out.println("Colisão de horário! ");
-                System.out.printf("\tCom a aula: %s%n", aulaSalva);
-                return;
+                if (isSalasIguais(aula, aulaSalva)) {
+                    System.out.println("Colisão de horário da sala! ");
+                    System.out.printf("\tCom a aula: %s%n", aulaSalva);
+                    return;
+                }
+                if (isInstrutoresIguais(aula, aulaSalva)) {
+                    System.out.println("Colisão de horário do instrutor! ");
+                    System.out.printf("\tCom a aula: %s%n", aulaSalva);
+                    return;
+                }
             }
         }
 
@@ -151,6 +175,10 @@ public class Sistema implements Gerenciavel {
         return instrutores;
     }
 
+    public List<Sala> listarSalas() {
+        return this.salas;
+    }
+
     @Override
     public ArrayList<Aula> listarAulas() {
         return aulas;
@@ -192,6 +220,14 @@ public class Sistema implements Gerenciavel {
             if (aluno.getId() == id) {
                 return aluno;
             }
+        }
+        return null;
+    }
+
+    public Sala buscarSala(int id) {
+        for (Sala sala : this.salas) {
+            if (sala.getId() == id)
+                return sala;
         }
         return null;
     }
@@ -319,6 +355,31 @@ public class Sistema implements Gerenciavel {
         }
     }
 
+    private List<Sala> carregarSalas() {
+        try {
+            criarArquivo(SALAS_FILE_PATH);
+            List<String> linhas = Files.readAllLines(SALAS_FILE_PATH, StandardCharsets.UTF_8);
+            return linhas.stream()
+                .skip(1)
+                .map(linha -> {
+                    try {
+                        // Arquivo aulas.csv segue o padrão ID;NOME
+                        String[] dados = linha.split(";");
+                        int id = Integer.parseInt(dados[0]);
+                        String nome = dados[1];
+                        return Optional.of(new Sala(id, nome));
+                    } catch (Exception e) {
+                        return Optional.<Sala>empty();
+                    }
+                })
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toCollection(ArrayList::new));
+        } catch (IOException e) {
+            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
+        }
+    }
+
     private ArrayList<Aula> carregarAulas() {
         try {
             criarArquivo(AULAS_FILE_PATH);
@@ -327,7 +388,7 @@ public class Sistema implements Gerenciavel {
                 .skip(1)
                 .map(linha -> {
                     try {
-                        // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID
+                        // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID
                         String[] dados = linha.split(";");
                         int id = Integer.parseInt(dados[0]);
                         LocalDateTime horario = LocalDateTime.parse(dados[1]);
@@ -335,9 +396,11 @@ public class Sistema implements Gerenciavel {
                         int capacidade = Integer.parseInt(dados[3]);
                         int modalidadeId = Integer.parseInt(dados[4]);
                         int instrutorId = Integer.parseInt(dados[5]);
+                        int salaId = Integer.parseInt(dados[6]);
                         Modalidade modalidade = buscarModalidade(modalidadeId);
                         Instrutor instrutor = buscarInstrutor(instrutorId);
-                        return Optional.of(new Aula(id, modalidade, instrutor, horario, duracaoHoras, capacidade));
+                        Sala sala = buscarSala(salaId);
+                        return Optional.of(new Aula(id, sala, modalidade, instrutor, horario, duracaoHoras, capacidade));
                     } catch (Exception e) {
                         return Optional.<Aula>empty();
                     }
@@ -405,6 +468,20 @@ public class Sistema implements Gerenciavel {
                  aula.getHorario().isAfter(aulaSalva.getHorarioFim()) ||
                  aulaSalva.getHorario().equals(aula.getHorarioFim()) ||
                  aulaSalva.getHorario().isAfter(aula.getHorarioFim()));
+    }
+
+    /**
+     * Retorna true se as aulas são na mesma sala.
+     */
+    private boolean isSalasIguais(Aula aula, Aula aulaSalva) {
+        return aula.getSala().equals(aulaSalva.getSala());
+    }
+
+    /**
+     * Retorna true se os instrutores são iguais.
+     */
+    private boolean isInstrutoresIguais(Aula aula, Aula aulaSalva) {
+        return aula.getInstrutor().equals(aulaSalva.getInstrutor());
     }
 
     public List<Aluno> listarAlunosAtivos() {
