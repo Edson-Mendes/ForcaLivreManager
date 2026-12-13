@@ -38,7 +38,7 @@ public class Main {
             System.out.println("5 - Cadastrar sala");
             System.out.println("6 - Cadastrar aula");
             System.out.println("7 - Cadastrar reserva");
-            System.out.println("8 - Preencher presenças");
+            System.out.println("8 - Concluir aula");
             System.out.println("9 - Listar cadastros");
             System.out.println("0 - Sair");
 
@@ -67,7 +67,7 @@ public class Main {
                     cadastrarReserva();
                     break;
                 case 8:
-                    preencherPresencas();
+                    concluirAula();
                     break;
                 case 9:
                     listar();
@@ -249,8 +249,12 @@ public class Main {
 
         try {
             LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, 0);
+            if (LocalDateTime.now().isAfter(horario)) {
+                System.out.println("Horário não deve ser anterior ao atual!");
+                return;
+            }
             // Cria aula
-            Aula aula = new Aula(sistema.listarAulas().size() + 1, sala, modalidade, instrutor, horario, duracaoHoras, capacidade);
+            Aula aula = new Aula(sistema.listarAulas().size() + 1, sala, modalidade, instrutor, horario, duracaoHoras, capacidade, false);
 
             sistema.cadAula(aula);
         } catch (CriarRecursoException exception) {
@@ -284,14 +288,14 @@ public class Main {
         }
 
         System.out.println("\nAulas:");
-        for (Aula aula : sistema.listarAulas()) {
+        for (Aula aula : sistema.listarAulasDisponiveis()) {
             System.out.printf("%s - Vagas: %d%n", aula, sistema.contarVagas(aula));
         }
 
         int idAula = entradaInteiro("ID da aula: ");
         Aula aula = sistema.buscarAula(idAula);
-        if (aula == null) {
-            System.out.println("Aula não encontrado!");
+        if (aula == null || aula.isConcluido()) {
+            System.out.println("Aula não encontrada!");
             return;
         }
         if (sistema.contarVagas(aula) == 0) {
@@ -359,33 +363,35 @@ public class Main {
         }
     }
 
-    public static void preencherPresencas() {
-        if (sistema.listarAulas().isEmpty()) {
-            System.out.println("Cadastre aulas primeiro!");
+    public static void concluirAula() {
+        if (sistema.listarAulasParaConcluir().isEmpty()) {
+            System.out.println("Nenhuma aula disponível para conclusão!");
             return;
         }
 
-        System.out.println("\nAulas:");
-        for (Aula aula : sistema.listarAulas()) {
+        System.out.println("\nAulas disponíveis para conclusão:");
+        for (Aula aula : sistema.listarAulasParaConcluir()) {
             System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getHorario());
         }
         int idAula = entradaInteiro("ID da aula: ");
 
         Aula aula = sistema.buscarAula(idAula);
-        if (aula == null) {
-            System.out.println("Aula não encontrado!");
+        if (aula == null || !aula.podeSerConcluida()) {
+            System.out.println("Aula não encontrada!");
             return;
         }
 
         List<Reserva> aulaReservas = sistema.listarReservas().stream()
             .filter(reserva -> reserva.getAula().equals(aula)).toList();
 
-        System.out.println("\nAulas:");
+        System.out.println("\nReservas:");
         for (Reserva reserva : aulaReservas) {
-            String resposta = entradaTexto("%s está presente? (s/n): ".formatted(reserva.getAluno().getNome()));
+            String resposta = entradaSimNao("%s está presente? (s/n): ".formatted(reserva.getAluno().getNome()));
             if (resposta.equalsIgnoreCase("s"))
                 reserva.registrarPresenca();
         }
+        aula.concluir();
+        sistema.atualizarAulas();
     }
 
     /**
@@ -418,10 +424,27 @@ public class Main {
         } while (true);
     }
 
+    private static String entradaSimNao(String rotulo) {
+        String texto = null;
+        do {
+            System.out.print(rotulo);
+            texto = entrada.nextLine();
+        } while (isTextoInvalido(texto) || isSimNaoInvalido(texto));
+        return texto;
+    }
+
     private static boolean isTextoInvalido(String texto) {
         boolean isInvalido = texto == null || texto.isBlank();
         if (isInvalido)
             System.out.println("   Entrada inválida, digite novamente");
+        return isInvalido;
+    }
+
+    private static boolean isSimNaoInvalido(String texto) {
+        boolean isInvalido = texto != null && (texto.equalsIgnoreCase("s") || texto.equalsIgnoreCase("n"));
+        isInvalido = !isInvalido;
+        if (isInvalido)
+            System.out.println("   Entrada inválida, digite 's' ou 'n'");
         return isInvalido;
     }
 }

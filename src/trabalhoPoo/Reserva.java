@@ -7,15 +7,21 @@ public class Reserva {
     private Aluno aluno;
     private Aula aula;
     private boolean presente;
+
     public Reserva(int id, Aluno aluno, Aula aula) {
+        this(id, aluno, aula, false);
+    }
+
+    public Reserva(int id, Aluno aluno, Aula aula, boolean presente) {
         ValidadorUtil.validarId(id);
         ValidadorUtil.validarNotNull(aluno, "Aluno");
         ValidadorUtil.validarNotNull(aula, "Aula");
         this.id = id;
         this.aluno = aluno;
         this.aula = aula;
-        this.presente = false;
+        this.presente = presente;
     }
+
     public int getId() {
     	return id; 
     }

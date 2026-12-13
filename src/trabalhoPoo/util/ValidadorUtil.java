@@ -55,8 +55,6 @@ public abstract class ValidadorUtil {
     public static void validarHorario(LocalDateTime horario) {
         if (horario == null)
             throw new CriarRecursoException("horario não deve ser null");
-        if (LocalDateTime.now().isAfter(horario))
-            throw new CriarRecursoException("Horario não deve ser anterior ao horario atual.");
     }
 
     /**

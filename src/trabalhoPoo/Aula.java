@@ -3,10 +3,11 @@ package trabalhoPoo;
 import trabalhoPoo.domain.Sala;
 import trabalhoPoo.util.FormatterUtil;
 import trabalhoPoo.util.ValidadorUtil;
+
 import java.time.LocalDateTime;
 
 public class Aula {
-	
+
     private int id;
     private Sala sala;
     private Modalidade modalidade;
@@ -14,8 +15,9 @@ public class Aula {
     private LocalDateTime horario;
     private int duracaoHoras;
     private int capacidade;
-    
-    public Aula(int id, Sala sala, Modalidade modalidade, Instrutor instrutor, LocalDateTime horario, int duracaoHoras, int capacidade) {
+    private boolean concluido;
+
+    public Aula(int id, Sala sala, Modalidade modalidade, Instrutor instrutor, LocalDateTime horario, int duracaoHoras, int capacidade, boolean concluido) {
         ValidadorUtil.validarId(id);
         ValidadorUtil.validarCapacidade(capacidade);
         ValidadorUtil.validarHorario(horario);
@@ -30,21 +32,27 @@ public class Aula {
         this.horario = horario;
         this.duracaoHoras = duracaoHoras;
         this.capacidade = capacidade;
+        this.concluido = concluido;
     }
-    public int getId() { 
-    	return id;
+
+    public int getId() {
+        return id;
     }
-    public Modalidade getModalidade() { 
-    	return modalidade;
+
+    public Modalidade getModalidade() {
+        return modalidade;
     }
-    public Instrutor getInstrutor() { 
-    	return instrutor;
+
+    public Instrutor getInstrutor() {
+        return instrutor;
     }
+
     public LocalDateTime getHorario() {
-    	return horario; 
+        return horario;
     }
-    public int getCapacidade() { 
-    	return capacidade;
+
+    public int getCapacidade() {
+        return capacidade;
     }
 
     public int getDuracaoHoras() {
@@ -55,19 +63,33 @@ public class Aula {
         return sala;
     }
 
+    public boolean isConcluido() {
+        return concluido;
+    }
+
     public String toCsv() {
-        return "%d;%s;%d;%d;%d;%d;%d".formatted(
+        return "%d;%s;%d;%d;%d;%d;%d;%b".formatted(
             this.id,
             this.horario,
             this.duracaoHoras,
             this.capacidade,
             this.modalidade.getId(),
             this.instrutor.getId(),
-            this.sala.getId());
+            this.sala.getId(),
+            this.concluido
+        );
     }
 
     public LocalDateTime getHorarioFim() {
         return this.horario.plusHours(this.duracaoHoras);
+    }
+
+    public void concluir() {
+        this.concluido = true;
+    }
+
+    public boolean podeSerConcluida() {
+        return !concluido && LocalDateTime.now().isAfter(this.horario);
     }
 
     @Override

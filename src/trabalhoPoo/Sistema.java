@@ -30,7 +30,7 @@ public class Sistema implements Gerenciavel {
     private static final String ALUNOS_HEADER = "ID;NOME;PLANO_ID;INICIO_PLANO";
     private static final String MODALIDADES_HEADER = "ID;NOME;DESCRICAO";
     private static final String INSTRUTORES_HEADER = "ID;NOME";
-    private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID";
+    private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID;CONCLUIDO";
     private static final String RESERVAS_HEADER = "ID;ALUNO_ID;AULA_ID;IS_PRESENTE";
     private static final String SALAS_HEADER = "ID;NOME";
 
@@ -184,6 +184,17 @@ public class Sistema implements Gerenciavel {
         return aulas;
     }
 
+    /**
+     * Retorna lista de aulas que ainda não foram concluídas.
+     */
+    public List<Aula> listarAulasDisponiveis() {
+        return aulas.stream().filter(aula -> !aula.isConcluido()).toList();
+    }
+
+    public List<Aula> listarAulasParaConcluir() {
+        return aulas.stream().filter(Aula::podeSerConcluida).toList();
+    }
+
     public ArrayList<Reserva> listarReservas() {
         return reservas;
     }
@@ -248,6 +259,29 @@ public class Sistema implements Gerenciavel {
 
     public long contarVagas(Aula aula) {
         return aula.getCapacidade() - this.contarReservas(aula);
+    }
+
+    public void atualizarAulas() {
+        List<String> aulasCsv = Stream.concat(Stream.of(AULAS_HEADER), aulas.stream().map(Aula::toCsv))
+            .toList();
+        try {
+            Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
+            atualizarReservas();
+            System.out.println("Aula cadastrada!");
+        } catch (IOException e) {
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
+        }
+    }
+
+    public void atualizarReservas() {
+        List<String> reservasCsv = Stream
+            .concat(Stream.of(RESERVAS_HEADER), reservas.stream().map(Reserva::toCsv))
+            .toList();
+        try {
+            Files.write(RESERVAS_FILE_PATH, reservasCsv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
+        }
     }
 
     private ArrayList<Plano> carregarPlanos() {
@@ -388,7 +422,7 @@ public class Sistema implements Gerenciavel {
                 .skip(1)
                 .map(linha -> {
                     try {
-                        // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID
+                        // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID;CONCLUIDO
                         String[] dados = linha.split(";");
                         int id = Integer.parseInt(dados[0]);
                         LocalDateTime horario = LocalDateTime.parse(dados[1]);
@@ -397,10 +431,11 @@ public class Sistema implements Gerenciavel {
                         int modalidadeId = Integer.parseInt(dados[4]);
                         int instrutorId = Integer.parseInt(dados[5]);
                         int salaId = Integer.parseInt(dados[6]);
+                        boolean concluido = Boolean.parseBoolean(dados[7]);
                         Modalidade modalidade = buscarModalidade(modalidadeId);
                         Instrutor instrutor = buscarInstrutor(instrutorId);
                         Sala sala = buscarSala(salaId);
-                        return Optional.of(new Aula(id, sala, modalidade, instrutor, horario, duracaoHoras, capacidade));
+                        return Optional.of(new Aula(id, sala, modalidade, instrutor, horario, duracaoHoras, capacidade, concluido));
                     } catch (Exception e) {
                         return Optional.<Aula>empty();
                     }
@@ -429,7 +464,7 @@ public class Sistema implements Gerenciavel {
                         boolean presente = Boolean.parseBoolean(dados[3]);
                         Aula aula = buscarAula(aulaId);
                         Aluno aluno = buscarAluno(alunoId);
-                        return Optional.of(new Reserva(id, aluno, aula));
+                        return Optional.of(new Reserva(id, aluno, aula, presente));
                     } catch (Exception e) {
                         return Optional.<Reserva>empty();
                     }
