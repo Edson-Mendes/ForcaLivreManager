@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class Sistema implements Gerenciavel {
 
@@ -22,6 +23,12 @@ public class Sistema implements Gerenciavel {
     private static final Path INSTRUTORES_FILE_PATH = Path.of("dados/instrutores.csv");
     private static final Path AULAS_FILE_PATH = Path.of("dados/aulas.csv");
     private static final Path RESERVAS_FILE_PATH = Path.of("dados/reservas.csv");
+    private static final String PLANOS_HEADER = "ID;NOME;DURACAO";
+    private static final String ALUNOS_HEADER = "ID;NOME;PLANO_ID";
+    private static final String MODALIDADES_HEADER = "ID;NOME;DESCRICAO";
+    private static final String INSTRUTOR_HEADER = "ID;NOME";
+    private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID";
+    private static final String RESERVAS_HEADER = "ID;ALUNO_ID;AULA_ID;IS_PRESENTE";
 
     private final ArrayList<Aluno> alunos;
     private final ArrayList<Plano> planos;
@@ -43,7 +50,8 @@ public class Sistema implements Gerenciavel {
     public void cadAluno(Aluno aluno) {
         alunos.add(aluno);
         // TODO: Refatorar as escritas em arquivos para não ter código repetido.
-        List<String> alunosCsv = alunos.stream().map(Aluno::toCsv).toList();
+        List<String> alunosCsv = Stream.concat(Stream.of(ALUNOS_HEADER), alunos.stream().map(Aluno::toCsv))
+            .toList();
         try {
             Files.write(ALUNOS_FILE_PATH, alunosCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -54,7 +62,8 @@ public class Sistema implements Gerenciavel {
     @Override
     public void cadPlano(Plano plano) {
         planos.add(plano);
-        List<String> planosCsv = planos.stream().map(Plano::toCsv).toList();
+        List<String> planosCsv = Stream.concat(Stream.of(PLANOS_HEADER), planos.stream().map(Plano::toCsv))
+            .toList();
         try {
             Files.write(PLANOS_FILE_PATH, planosCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -65,7 +74,8 @@ public class Sistema implements Gerenciavel {
     @Override
     public void cadModalidade(Modalidade modalidade) {
         modalidades.add(modalidade);
-        List<String> modalidadesCsv = modalidades.stream().map(Modalidade::toCsv).toList();
+        List<String> modalidadesCsv = Stream.concat(
+            Stream.of(MODALIDADES_HEADER), modalidades.stream().map(Modalidade::toCsv)).toList();
         try {
             Files.write(MODALIDADES_FILE_PATH, modalidadesCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -76,7 +86,9 @@ public class Sistema implements Gerenciavel {
     @Override
     public void cadInstrutor(Instrutor instrutor) {
         instrutores.add(instrutor);
-        List<String> instrutoresCsv = instrutores.stream().map(Instrutor::toCsv).toList();
+        List<String> instrutoresCsv = Stream
+            .concat(Stream.of(INSTRUTOR_HEADER), instrutores.stream().map(Instrutor::toCsv))
+            .toList();
         try {
             Files.write(INSTRUTORES_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -89,13 +101,14 @@ public class Sistema implements Gerenciavel {
         for (Aula aulaSalva : aulas) {
             if (isAulasColidem(aula, aulaSalva)) {
                 System.out.println("Colisão de horário! ");
-                System.out.printf("\tCom a aula: %s%n", aulaSalva.toString());
+                System.out.printf("\tCom a aula: %s%n", aulaSalva);
                 return;
             }
         }
 
         aulas.add(aula);
-        List<String> aulasCsv = aulas.stream().map(Aula::toCsv).toList();
+        List<String> aulasCsv = Stream.concat(Stream.of(AULAS_HEADER), aulas.stream().map(Aula::toCsv))
+            .toList();
         try {
             Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
             System.out.println("Aula cadastrada!");
@@ -107,7 +120,9 @@ public class Sistema implements Gerenciavel {
     @Override
     public void cadReserva(Reserva reserva) {
         reservas.add(reserva);
-        List<String> reservasCsv = reservas.stream().map(Reserva::toCsv).toList();
+        List<String> reservasCsv = Stream
+            .concat(Stream.of(RESERVAS_HEADER), reservas.stream().map(Reserva::toCsv))
+            .toList();
         try {
             Files.write(RESERVAS_FILE_PATH, reservasCsv, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -196,9 +211,11 @@ public class Sistema implements Gerenciavel {
 
     private ArrayList<Plano> carregarPlanos() {
         try {
+            criarArquivo(PLANOS_FILE_PATH);
             // Arquivo planos.csv segue o padrão ID;NOME;DURACAO
             List<String> linhas = Files.readAllLines(PLANOS_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
+                .skip(1)
                 .map(linha -> {
                     try {
                         String[] dados = linha.split(";");
@@ -220,9 +237,11 @@ public class Sistema implements Gerenciavel {
 
     private ArrayList<Aluno> carregarAlunos() {
         try {
+            criarArquivo(ALUNOS_FILE_PATH);
             // Arquivo alunos.csv segue o padrão ID;NOME;PLANO_ID
             List<String> linhas = Files.readAllLines(ALUNOS_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
+                .skip(1)
                 .map(linha -> {
                     try {
                         String[] dados = linha.split(";");
@@ -249,6 +268,7 @@ public class Sistema implements Gerenciavel {
             // Arquivo modalidades.csv segue o padrão ID;NOME;DESCRICAO
             List<String> linhas = Files.readAllLines(MODALIDADES_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
+                .skip(1)
                 .map(linha -> {
                     try {
                         String[] dados = linha.split(";");
@@ -274,6 +294,7 @@ public class Sistema implements Gerenciavel {
             // Arquivo instrutores.csv segue o padrão ID;NOME
             List<String> linhas = Files.readAllLines(INSTRUTORES_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
+                .skip(1)
                 .map(linha -> {
                     try {
                         String[] dados = linha.split(";");
@@ -297,6 +318,7 @@ public class Sistema implements Gerenciavel {
             criarArquivo(AULAS_FILE_PATH);
             List<String> linhas = Files.readAllLines(AULAS_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
+                .skip(1)
                 .map(linha -> {
                     try {
                         // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID
@@ -328,6 +350,7 @@ public class Sistema implements Gerenciavel {
             // Arquivo reservas.csv segue o padrão ID;ALUNO_ID;AULA_ID
             List<String> linhas = Files.readAllLines(RESERVAS_FILE_PATH, StandardCharsets.UTF_8);
             return linhas.stream()
+                .skip(1)
                 .map(linha -> {
                     try {
                         String[] dados = linha.split(";");
