@@ -1,8 +1,8 @@
 package trabalhoPoo;
 
+import trabalhoPoo.util.FormatterUtil;
 import trabalhoPoo.util.ValidadorUtil;
 import java.time.LocalDateTime;
-import java.time.chrono.ChronoLocalDateTime;
 
 public class Aula {
 	
@@ -54,6 +54,14 @@ public class Aula {
 
     public LocalDateTime getHorarioFim() {
         return this.horario.plusHours(this.duracaoHoras);
+    }
+
+    @Override
+    public String toString() {
+        return "%d - %s - %s - %s - Duração (horas): %d - Capacidade: %d".formatted(
+            this.id, this.modalidade.getNome(), this.instrutor.getNome(),
+            this.horario.format(FormatterUtil.horarioFormatter), this.duracaoHoras, this.capacidade
+        );
     }
 }
 

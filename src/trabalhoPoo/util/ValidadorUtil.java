@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 /**
  * Utilitário para validar campos comuns entre classes.
  */
-public class ValidadorUtil {
+public abstract class ValidadorUtil {
 
     /**
      * Valida id que não pode ser menor ou igual a zero.

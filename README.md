@@ -52,6 +52,7 @@ classDiagram
         -int id
         -int capacidade
         -LocalDateTime horario
+        -int duracaoHoras
 
         +Aula(id, modalidade, instrutor, horario, capacidade)
         +getId() int
@@ -59,6 +60,9 @@ classDiagram
         +getHorario() LocalDateTime
         +getModalidade() Modalidade
         +getInstrutor() Instrutor
+        +getDuracaoHoras() int
+        +getHorarioFim() LocalDateTime
+        +toCsv() String
     }
 
     class Reserva {
@@ -121,3 +125,17 @@ classDiagram
     Sistema "1..1" -- "*" Modalidade
     Sistema "1..1" -- "*" Reserva
 ```
+
+## Funcionalidades
+
+#### Cadastro de aula
+- Cadastra uma aula informando: modalidade, instrutor, horário, duração em horas e capacidade.
+- Validações
+  - Modalidade não deve ser null
+  - Instrutor não deve ser null
+  - Horário não deve ser anterior ao horário atual
+  - Duração em horas deve ser positiva
+  - Capacidade deve ser positiva
+  - O horário de início e fim da aula não deve colidir com horários de outras aulas.
+  - O horário de início PODE ser igual ao horário de fim de outra aula.
+  - O horário de fim PODE ser igual ao horário de início de outra aula.

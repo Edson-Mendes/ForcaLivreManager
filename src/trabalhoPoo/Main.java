@@ -301,7 +301,7 @@ public class Main {
         // Aulas
         System.out.println("\n=== AULAS ===");
         for (Aula aula : sistema.listarAulas()) {
-            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getInstrutor().getNome() + " - " + aula.getHorario() + " - Duração (horas): " + aula.getDuracaoHoras() + " - Capacidade: " + aula.getCapacidade());
+            System.out.printf("%s - reservas: %d%n", aula.toString(), sistema.contarReservas(aula));
         }
 
         // Reservas

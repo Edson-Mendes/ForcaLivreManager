@@ -189,6 +189,11 @@ public class Sistema implements Gerenciavel {
         return null;
     }
 
+    public long contarReservas(Aula aula) {
+        return this.reservas.stream().filter(reserva -> reserva.getAula().equals(aula))
+            .count();
+    }
+
     private ArrayList<Plano> carregarPlanos() {
         try {
             // Arquivo planos.csv segue o padrão ID;NOME;DURACAO
