@@ -1,6 +1,6 @@
 package trabalhoPoo;
 
-import trabalhoPoo.domain.Sala;
+import trabalhoPoo.domain.*;
 import trabalhoPoo.exception.ArquivoException;
 import trabalhoPoo.exception.CriarRecursoException;
 

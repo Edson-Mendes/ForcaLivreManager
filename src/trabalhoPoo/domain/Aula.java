@@ -1,12 +1,11 @@
-package trabalhoPoo;
+package trabalhoPoo.domain;
 
-import trabalhoPoo.domain.Sala;
 import trabalhoPoo.util.FormatterUtil;
 import trabalhoPoo.util.ValidadorUtil;
 
 import java.time.LocalDateTime;
 
-public class Aula {
+public class Aula implements CSV {
 
     private int id;
     private Sala sala;
@@ -67,6 +66,7 @@ public class Aula {
         return concluido;
     }
 
+    @Override
     public String toCsv() {
         return "%d;%s;%d;%d;%d;%d;%d;%b".formatted(
             this.id,

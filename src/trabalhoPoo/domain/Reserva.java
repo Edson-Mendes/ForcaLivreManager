@@ -1,8 +1,8 @@
-package trabalhoPoo;
+package trabalhoPoo.domain;
 
 import trabalhoPoo.util.ValidadorUtil;
 
-public class Reserva {
+public class Reserva implements CSV {
     private int id;
     private Aluno aluno;
     private Aula aula;
@@ -37,6 +37,7 @@ public class Reserva {
     public void registrarPresenca() {
     	presente = true; }
 
+    @Override
     public String toCsv() {
         return "%d;%d;%d;%b".formatted(this.id, this.getAluno().getId(), this.getAula().getId(), this.presente);
     }

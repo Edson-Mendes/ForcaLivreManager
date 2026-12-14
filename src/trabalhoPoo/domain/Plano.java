@@ -1,8 +1,8 @@
-package trabalhoPoo;
+package trabalhoPoo.domain;
 
 import trabalhoPoo.util.ValidadorUtil;
 
-public class Plano {
+public class Plano implements CSV {
 
     private int id;
     private String nome;
@@ -29,6 +29,7 @@ public class Plano {
         return duracao;
     }
 
+    @Override
     public String toCsv() {
         return "%d;%s;%d".formatted(this.id, this.nome, this.duracao);
     }

@@ -1,4 +1,4 @@
-package trabalhoPoo;
+package trabalhoPoo.domain;
 
 import trabalhoPoo.util.ValidadorUtil;
 

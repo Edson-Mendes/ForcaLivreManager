@@ -1,4 +1,6 @@
 	package trabalhoPoo;
+import trabalhoPoo.domain.*;
+
 import java.util.List;
 
 public interface Gerenciavel {

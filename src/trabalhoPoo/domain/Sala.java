@@ -3,7 +3,7 @@ package trabalhoPoo.domain;
 /**
  * Representa uma sala do Box Força Livre, as salas são o lugares em que as aulas são realizadas.
  */
-public class Sala {
+public class Sala implements CSV {
 
     private final int id;
     private final String nome;
@@ -26,6 +26,7 @@ public class Sala {
         return "%d - %s".formatted(this.id, this.nome);
     }
 
+    @Override
     public String toCsv() {
         return "%d;%s".formatted(this.id, this.nome);
     }

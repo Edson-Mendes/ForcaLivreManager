@@ -1,7 +1,7 @@
 
 package trabalhoPoo;
 
-import trabalhoPoo.domain.Sala;
+import trabalhoPoo.domain.*;
 import trabalhoPoo.exception.EscreverArquivoException;
 import trabalhoPoo.exception.LerArquivoException;
 
@@ -34,12 +34,12 @@ public class Sistema implements Gerenciavel {
     private static final String RESERVAS_HEADER = "ID;ALUNO_ID;AULA_ID;IS_PRESENTE";
     private static final String SALAS_HEADER = "ID;NOME";
 
-    private final ArrayList<Aluno> alunos;
-    private final ArrayList<Plano> planos;
-    private final ArrayList<Modalidade> modalidades;
-    private final ArrayList<Instrutor> instrutores;
-    private final ArrayList<Aula> aulas;
-    private final ArrayList<Reserva> reservas;
+    private final List<Aluno> alunos;
+    private final List<Plano> planos;
+    private final List<Modalidade> modalidades;
+    private final List<Instrutor> instrutores;
+    private final List<Aula> aulas;
+    private final List<Reserva> reservas;
     private final List<Sala> salas;
 
     public Sistema() {
@@ -55,63 +55,30 @@ public class Sistema implements Gerenciavel {
     @Override
     public void cadAluno(Aluno aluno) {
         alunos.add(aluno);
-        // TODO: Refatorar as escritas em arquivos para não ter código repetido.
-        List<String> alunosCsv = Stream.concat(Stream.of(ALUNOS_HEADER), alunos.stream().map(Aluno::toCsv))
-            .toList();
-        try {
-            Files.write(ALUNOS_FILE_PATH, alunosCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(alunos, ALUNOS_HEADER, ALUNOS_FILE_PATH, "Aluno");
     }
 
     @Override
     public void cadPlano(Plano plano) {
         planos.add(plano);
-        List<String> planosCsv = Stream.concat(Stream.of(PLANOS_HEADER), planos.stream().map(Plano::toCsv))
-            .toList();
-        try {
-            Files.write(PLANOS_FILE_PATH, planosCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(planos, PLANOS_HEADER, PLANOS_FILE_PATH, "Plano");
     }
 
     @Override
     public void cadModalidade(Modalidade modalidade) {
         modalidades.add(modalidade);
-        List<String> modalidadesCsv = Stream.concat(
-            Stream.of(MODALIDADES_HEADER), modalidades.stream().map(Modalidade::toCsv)).toList();
-        try {
-            Files.write(MODALIDADES_FILE_PATH, modalidadesCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(modalidades, MODALIDADES_HEADER, MODALIDADES_FILE_PATH, "Modalidade");
     }
 
     @Override
     public void cadInstrutor(Instrutor instrutor) {
         instrutores.add(instrutor);
-        List<String> instrutoresCsv = Stream
-            .concat(Stream.of(INSTRUTORES_HEADER), instrutores.stream().map(Instrutor::toCsv))
-            .toList();
-        try {
-            Files.write(INSTRUTORES_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar instrutor: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(instrutores, INSTRUTORES_HEADER, INSTRUTORES_FILE_PATH, "Instrutor");
     }
 
     public void cadSala(Sala sala) {
         salas.add(sala);
-        List<String> instrutoresCsv = Stream
-            .concat(Stream.of(SALAS_HEADER), salas.stream().map(Sala::toCsv))
-            .toList();
-        try {
-            Files.write(SALAS_FILE_PATH, instrutoresCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar sala: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(salas, SALAS_HEADER, SALAS_FILE_PATH, "Sala");
     }
 
     @Override
@@ -132,46 +99,32 @@ public class Sistema implements Gerenciavel {
         }
 
         aulas.add(aula);
-        List<String> aulasCsv = Stream.concat(Stream.of(AULAS_HEADER), aulas.stream().map(Aula::toCsv))
-            .toList();
-        try {
-            Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
-            System.out.println("Aula cadastrada!");
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(aulas, AULAS_HEADER, AULAS_FILE_PATH, "Aula");
     }
 
     @Override
     public void cadReserva(Reserva reserva) {
         reservas.add(reserva);
-        List<String> reservasCsv = Stream
-            .concat(Stream.of(RESERVAS_HEADER), reservas.stream().map(Reserva::toCsv))
-            .toList();
-        try {
-            Files.write(RESERVAS_FILE_PATH, reservasCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
-        }
+        persistirRecursos(reservas, RESERVAS_HEADER, RESERVAS_FILE_PATH, "Reserva");
     }
 
     @Override
-    public ArrayList<Aluno> listarAlunos() {
+    public List<Aluno> listarAlunos() {
         return alunos;
     }
 
     @Override
-    public ArrayList<Plano> listarPlanos() {
+    public List<Plano> listarPlanos() {
         return planos;
     }
 
     @Override
-    public ArrayList<Modalidade> listarModalidades() {
+    public List<Modalidade> listarModalidades() {
         return modalidades;
     }
 
     @Override
-    public ArrayList<Instrutor> listarInstrutores() {
+    public List<Instrutor> listarInstrutores() {
         return instrutores;
     }
 
@@ -180,7 +133,7 @@ public class Sistema implements Gerenciavel {
     }
 
     @Override
-    public ArrayList<Aula> listarAulas() {
+    public List<Aula> listarAulas() {
         return aulas;
     }
 
@@ -195,7 +148,7 @@ public class Sistema implements Gerenciavel {
         return aulas.stream().filter(Aula::podeSerConcluida).toList();
     }
 
-    public ArrayList<Reserva> listarReservas() {
+    public List<Reserva> listarReservas() {
         return reservas;
     }
 
@@ -520,5 +473,17 @@ public class Sistema implements Gerenciavel {
     public List<Aluno> listarAlunosAtivos() {
         return this.alunos.stream().filter(aluno -> aluno.getContrato().isAtivo())
             .toList();
+    }
+
+    private <T extends CSV> void persistirRecursos(List<T> recursos, String headers, Path recursoFilePath, String recursoName) {
+        List<String> linhas = Stream
+            .concat(Stream.of(headers), recursos.stream().map(CSV::toCsv))
+            .toList();
+        try {
+            Files.write(recursoFilePath, linhas, StandardCharsets.UTF_8);
+            System.out.printf("%s cadastrado com sucesso!%n", recursoName);
+        } catch (IOException e) {
+            throw new EscreverArquivoException("Não foi possível salvar %s".formatted(recursoName));
+        }
     }
 }
