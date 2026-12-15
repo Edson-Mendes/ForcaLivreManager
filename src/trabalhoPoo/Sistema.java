@@ -40,7 +40,7 @@ public class Sistema {
             Plano plano = new Plano(planoService.listarPlanos().size() + 1, nome, duracao);
             planoService.cadastrarPlano(plano);
 
-            System.out.println("Plano cadastrado!");
+            System.out.println("Plano cadastrado com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -77,7 +77,7 @@ public class Sistema {
             Aluno aluno = new Aluno(alunoService.listarAlunos().size() + 1, nome, plano, LocalDate.now());
             alunoService.cadastrarAluno(aluno);
 
-            System.out.println("Aluno cadastrado!");
+            System.out.println("Aluno cadastrado com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -92,7 +92,7 @@ public class Sistema {
             Modalidade modalidade = new Modalidade(modalidadeService.listarModalidades().size() + 1, nome, descricao);
             modalidadeService.cadastrarModalidade(modalidade);
 
-            System.out.println("Modalidade cadastrada!");
+            System.out.println("Modalidade cadastrada com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -106,7 +106,7 @@ public class Sistema {
             Instrutor instrutor = new Instrutor(nome, instrutorService.listarInstrutores().size() + 1);
             instrutorService.cadastrarInstrutor(instrutor);
 
-            System.out.println("Instrutor cadastrado!");
+            System.out.println("Instrutor(a) cadastrado(a) com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -120,7 +120,7 @@ public class Sistema {
             Sala sala = new Sala(salaService.listarSalas().size() + 1, nome);
             salaService.cadastrarSala(sala);
 
-            System.out.println("Sala cadastrada!");
+            System.out.println("Sala cadastrada com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -199,6 +199,7 @@ public class Sistema {
             Aula aula = new Aula(aulaService.listarAulas().size() + 1, sala, modalidade, instrutor, horario, duracaoHoras, capacidade, false);
 
             aulaService.cadastrarAula(aula);
+            System.out.println("Aula cadastrada com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -253,7 +254,7 @@ public class Sistema {
         try {
             Reserva reserva = new Reserva(reservaService.listarReservas().size() + 1, aluno, aula);
             reservaService.cadastrarReserva(reserva);
-            System.out.println("Reserva cadastrada!");
+            System.out.println("Reserva cadastrada com sucesso!");
         } catch (CriarRecursoException exception) {
             System.out.printf("Erro: %s%n", exception.getMessage());
             // TODO: Registrar o erro em um arquivo de logs.
@@ -292,49 +293,59 @@ public class Sistema {
         aulaService.atualizarAulas();
     }
 
-    public void listar() {
-
+    public void listarPlanos() {
         // Planos
         System.out.println("\n=== PLANOS ===");
         for (Plano plano : planoService.listarPlanos()) {
             System.out.println(plano.getId() + " - " + plano.getNome() + " - " + plano.getDuracao() + " dias");
         }
+    }
 
+    public void listarAlunos() {
         // Alunos
         System.out.println("\n=== ALUNOS ===");
         for (Aluno aluno : alunoService.listarAlunos()) {
             System.out.println(aluno);
         }
+    }
 
+    public void listarModalidades() {
         // Modalidades
         System.out.println("\n=== MODALIDADES ===");
         for (Modalidade modalidade : modalidadeService.listarModalidades()) {
             System.out.println(modalidade.getId() + " - " + modalidade.getNome() + " - " + modalidade.getDescricao());
         }
+    }
 
+    public void listarInstrutores() {
         // Instrutores
         System.out.println("\n=== INSTRUTORES ===");
         for (Instrutor instrutor : instrutorService.listarInstrutores()) {
             System.out.println(instrutor.getId() + " - " + instrutor.getNome());
         }
+    }
 
+    public void listarSalas() {
         // Salas
         System.out.println("\n=== SALAS ===");
         for (Sala sala : salaService.listarSalas()) {
             System.out.println(sala);
         }
+    }
 
+    public void listarAulas() {
         // Aulas
         System.out.println("\n=== AULAS ===");
         for (Aula aula : aulaService.listarAulas()) {
             System.out.printf("%s - reservas: %d%n", aula.toString(), reservaService.contarReservas(aula));
         }
+    }
 
+    public void listarReservas() {
         // Reservas
         System.out.println("\n=== RESERVAS ===");
         for (Reserva reserva : reservaService.listarReservas()) {
             System.out.println(reserva);
         }
     }
-
 }

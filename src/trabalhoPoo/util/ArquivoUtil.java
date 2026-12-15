@@ -26,7 +26,6 @@ public class ArquivoUtil {
             .toList();
         try {
             Files.write(recursoFilePath, linhas, StandardCharsets.UTF_8);
-            System.out.printf("%s cadastrado com sucesso!%n", recursoName);
         } catch (IOException e) {
             throw new EscreverArquivoException("Não foi possível salvar %s".formatted(recursoName));
         }

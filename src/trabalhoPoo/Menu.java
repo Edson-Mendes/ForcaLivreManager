@@ -22,31 +22,25 @@ public class Menu {
 
             switch (opcao) {
                 case 1:
-                    sistema.cadastrarPlano();
+                    runPlano();
                     break;
                 case 2:
-                    sistema.cadastrarAluno();
+                    runAluno();
                     break;
                 case 3:
-                    sistema.cadastrarModalidade();
+                    runModalidade();
                     break;
                 case 4:
-                    sistema.cadastrarInstrutor();
+                    runInstrutores();
                     break;
                 case 5:
-                    sistema.cadastrarSala();
+                    runSalas();
                     break;
                 case 6:
-                    sistema.cadastrarAula();
+                    runAulas();
                     break;
                 case 7:
-                    sistema.cadastrarReserva();
-                    break;
-                case 8:
-                    sistema.concluirAula();
-                    break;
-                case 9:
-                    sistema.listar();
+                    runReservas();
                     break;
                 case 0:
                     entrada.close();
@@ -59,18 +53,230 @@ public class Menu {
         } while (opcao != 0);
     }
 
+    private void runPlano() {
+        int opcao;
+
+        do {
+            showPlanoMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarPlano();
+                    break;
+                case 2:
+                    sistema.listarPlanos();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private void runAluno() {
+        int opcao;
+
+        do {
+            showAlunoMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarAluno();
+                    break;
+                case 2:
+                    sistema.listarAlunos();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private void runModalidade() {
+        int opcao;
+
+        do {
+            showModalidadeMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarModalidade();
+                    break;
+                case 2:
+                    sistema.listarModalidades();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private void runInstrutores() {
+        int opcao;
+
+        do {
+            showInstrutorMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarInstrutor();
+                    break;
+                case 2:
+                    sistema.listarInstrutores();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private void runSalas() {
+        int opcao;
+
+        do {
+            showSalaMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarSala();
+                    break;
+                case 2:
+                    sistema.listarSalas();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private void runAulas() {
+        int opcao;
+
+        do {
+            showAulaMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarAula();
+                    break;
+                case 2:
+                    sistema.listarAulas();
+                    break;
+                case 3:
+                    sistema.concluirAula();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private void runReservas() {
+        int opcao;
+
+        do {
+            showReservaMenu();
+            opcao = entrada.digitarInteiro("Opcao: ");
+
+            switch (opcao) {
+                case 1:
+                    sistema.cadastrarReserva();
+                    break;
+                case 2:
+                    sistema.listarReservas();
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opcao invalida!");
+            }
+
+        } while (opcao != 0);
+    }
+
     private void showMenu() {
         System.out.println("\n=== FORCA LIVRE ===");
-        System.out.println("1 - Cadastrar plano");
-        System.out.println("2 - Cadastrar aluno");
-        System.out.println("3 - Cadastrar modalidade");
-        System.out.println("4 - Cadastrar instrutor");
-        System.out.println("5 - Cadastrar sala");
-        System.out.println("6 - Cadastrar aula");
-        System.out.println("7 - Cadastrar reserva");
-        System.out.println("8 - Concluir aula");
-        System.out.println("9 - Listar cadastros");
+        System.out.println("1 - Gerenciar planos");
+        System.out.println("2 - Gerenciar alunos");
+        System.out.println("3 - Gerenciar modalidades");
+        System.out.println("4 - Gerenciar instrutores");
+        System.out.println("5 - Gerenciar salas");
+        System.out.println("6 - Gerenciar aulas");
+        System.out.println("7 - Gerenciar reservas");
         System.out.println("0 - Sair");
+    }
+
+    private void showPlanoMenu() {
+        System.out.println("\n=== GERENCIAR PLANOS ===");
+        System.out.println("1 - Cadastrar plano");
+        System.out.println("2 - Listar planos");
+        System.out.println("0 - Voltar");
+    }
+
+    private void showAlunoMenu() {
+        System.out.println("\n=== GERENCIAR ALUNOS ===");
+        System.out.println("1 - Cadastrar aluno");
+        System.out.println("2 - Listar alunos");
+        System.out.println("0 - Voltar");
+    }
+
+    private void showModalidadeMenu() {
+        System.out.println("\n=== GERENCIAR MODALIDADES ===");
+        System.out.println("1 - Cadastrar modalidade");
+        System.out.println("2 - Listar modalidades");
+        System.out.println("0 - Voltar");
+    }
+
+    private void showInstrutorMenu() {
+        System.out.println("\n=== GERENCIAR INSTRUTORES ===");
+        System.out.println("1 - Cadastrar instrutor");
+        System.out.println("2 - Listar instrutores");
+        System.out.println("0 - Voltar");
+    }
+
+    private void showSalaMenu() {
+        System.out.println("\n=== GERENCIAR SALAS ===");
+        System.out.println("1 - Cadastrar sala");
+        System.out.println("2 - Listar salas");
+        System.out.println("0 - Voltar");
+    }
+
+    private void showAulaMenu() {
+        System.out.println("\n=== GERENCIAR AULAS ===");
+        System.out.println("1 - Cadastrar aula");
+        System.out.println("2 - Listar aulas");
+        System.out.println("3 - Concluir aula");
+        System.out.println("0 - Voltar");
+    }
+
+    private void showReservaMenu() {
+        System.out.println("\n=== GERENCIAR RESERVAS ===");
+        System.out.println("1 - Cadastrar reserva");
+        System.out.println("2 - Listar reservas");
+        System.out.println("0 - Voltar");
     }
 
 }

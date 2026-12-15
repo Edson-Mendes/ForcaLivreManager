@@ -1,5 +1,6 @@
 package trabalhoPoo.domain;
 
+import trabalhoPoo.util.FormatterUtil;
 import trabalhoPoo.util.ValidadorUtil;
 
 public class Reserva implements CSV {
@@ -23,19 +24,24 @@ public class Reserva implements CSV {
     }
 
     public int getId() {
-    	return id; 
+        return id;
     }
-    public Aluno getAluno() { 
-    	return aluno;
+
+    public Aluno getAluno() {
+        return aluno;
     }
-    public Aula getAula() { 
-    	return aula;
+
+    public Aula getAula() {
+        return aula;
     }
-    public boolean GetPresente() { 
-    	return presente;
+
+    public boolean GetPresente() {
+        return presente;
     }
+
     public void registrarPresenca() {
-    	presente = true; }
+        presente = true;
+    }
 
     @Override
     public String toCsv() {
@@ -44,11 +50,15 @@ public class Reserva implements CSV {
 
     @Override
     public String toString() {
-        return "%d - %s - %s - %s - presente: %b"
-            .formatted(this.id,
-                this.aluno.getNome(),
-                this.getAula().getModalidade().getNome(),
-                this.getAula().getHorario(),
-                this.presente);
+        return this.aula.isConcluido()
+            ? "%d - %s - %s - %s - Presente: %b".formatted(this.id,
+            this.aluno.getNome(),
+            this.getAula().getModalidade().getNome(),
+            this.getAula().getHorario().format(FormatterUtil.horarioFormatter),
+            this.presente)
+            : "%d - %s - %s - %s".formatted(this.id,
+            this.aluno.getNome(),
+            this.getAula().getModalidade().getNome(),
+            this.getAula().getHorario().format(FormatterUtil.horarioFormatter));
     }
 }
