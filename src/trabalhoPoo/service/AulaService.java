@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -49,6 +50,13 @@ public class AulaService {
     public List<Aula> listarAulasConcluidas() {
         return this.aulas.stream()
             .filter(Aula::isConcluido)
+            .toList();
+    }
+
+    public List<Aula> listarProximasAulas() {
+        return this.aulas.stream()
+            .filter(aula -> aula.getHorario().isAfter(LocalDateTime.now()))
+            .sorted(Comparator.comparing(Aula::getHorario))
             .toList();
     }
 

@@ -198,12 +198,13 @@ public class Menu {
                     sistema.listarAulas();
                     break;
                 case 3:
-                    sistema.listarAulasConcluidas();
+                    sistema.listarProximasAulas();
                     break;
                 case 4:
+                    sistema.concluirAula();
                     break;
                 case 5:
-                    sistema.concluirAula();
+                    sistema.listarAulasConcluidas();
                     break;
                 case 0:
                     break;
@@ -263,7 +264,7 @@ public class Menu {
         System.out.println("3 - Listar alunos com plano ativo");
         System.out.println("4 - Listar alunos com plano vencido");
         System.out.println("5 - Renovar plano");
-        System.out.println("6 - Relatório");
+        System.out.println("6 - Relatório de reservas por aluno");
         System.out.println("0 - Voltar");
     }
 
@@ -271,7 +272,7 @@ public class Menu {
         System.out.println("\n=== GERENCIAR MODALIDADES ===");
         System.out.println("1 - Cadastrar modalidade");
         System.out.println("2 - Listar modalidades");
-        System.out.println("3 - Relatório");
+        System.out.println("3 - Relatório de aulas por modalidade");
         System.out.println("0 - Voltar");
     }
 
@@ -293,9 +294,9 @@ public class Menu {
         System.out.println("\n=== GERENCIAR AULAS ===");
         System.out.println("1 - Cadastrar aula");
         System.out.println("2 - Listar aulas");
-        System.out.println("3 - Listar aulas concluídas");
-        System.out.println("4 - Listar próximas aulas");
-        System.out.println("5 - Concluir aula");
+        System.out.println("3 - Listar próximas aulas");
+        System.out.println("4 - Concluir aula");
+        System.out.println("5 - Relatório aulas concluídas");
         System.out.println("0 - Voltar");
     }
 

@@ -6,6 +6,7 @@ import trabalhoPoo.exception.CriarRecursoException;
 import trabalhoPoo.service.*;
 
 import java.time.DateTimeException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -367,6 +368,21 @@ public class Sistema {
                 long reservas = reservaService.contarReservas(aula);
                 long faltas = reservas - reservaService.contarPresentes(aula);
                 System.out.printf("%s - Reservas: %d, Faltas: %d%n", aula.toString(), reservas, faltas);
+            }
+        }
+    }
+
+    public void listarProximasAulas() {
+        System.out.println("\n=== PRÓXIMAS AULAS ===");
+        List<Aula> aulas = aulaService.listarProximasAulas();
+        if (aulas.isEmpty()) {
+            System.out.println("\tNenhuma aula agendada!");
+        } else {
+            for (Aula aula : aulas) {
+                Duration duration = Duration.between(LocalDateTime.now(), aula.getHorario());
+                System.out.printf("%s%n", aula);
+                System.out.printf("\tVagas: %d%n", reservaService.contarVagas(aula));
+                System.out.printf("\tTempo até a aula: %d hora(s)%n%n", duration.toHours());
             }
         }
     }
