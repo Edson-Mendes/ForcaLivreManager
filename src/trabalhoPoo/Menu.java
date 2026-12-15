@@ -198,6 +198,11 @@ public class Menu {
                     sistema.listarAulas();
                     break;
                 case 3:
+                    sistema.listarAulasConcluidas();
+                    break;
+                case 4:
+                    break;
+                case 5:
                     sistema.concluirAula();
                     break;
                 case 0:
@@ -288,7 +293,9 @@ public class Menu {
         System.out.println("\n=== GERENCIAR AULAS ===");
         System.out.println("1 - Cadastrar aula");
         System.out.println("2 - Listar aulas");
-        System.out.println("3 - Concluir aula");
+        System.out.println("3 - Listar aulas concluídas");
+        System.out.println("4 - Listar próximas aulas");
+        System.out.println("5 - Concluir aula");
         System.out.println("0 - Voltar");
     }
 

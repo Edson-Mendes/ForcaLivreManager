@@ -46,6 +46,12 @@ public class AulaService {
             .toList();
     }
 
+    public List<Aula> listarAulasConcluidas() {
+        return this.aulas.stream()
+            .filter(Aula::isConcluido)
+            .toList();
+    }
+
     public void cadastrarAula(Aula aula) {
         for (Aula aulaSalva : aulas) {
             if (isAulasColidem(aula, aulaSalva)) {
@@ -136,4 +142,5 @@ public class AulaService {
     private boolean isInstrutoresIguais(Aula aula, Aula aulaSalva) {
         return aula.getInstrutor().equals(aulaSalva.getInstrutor());
     }
+
 }

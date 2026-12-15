@@ -350,9 +350,24 @@ public class Sistema {
 
     public void listarAulas() {
         // Aulas
-        System.out.println("\n=== AULAS ===");
+        System.out.println("\n=== TODAS AS AULAS ===");
         for (Aula aula : aulaService.listarAulas()) {
             System.out.printf("%s - reservas: %d%n", aula.toString(), reservaService.contarReservas(aula));
+        }
+    }
+
+    public void listarAulasConcluidas() {
+        // Aulas
+        System.out.println("\n=== AULAS CONCLUÍDAS ===");
+        List<Aula> aulas = aulaService.listarAulasConcluidas();
+        if (aulas.isEmpty()) {
+            System.out.println("\tNenhuma aula concluída!");
+        } else {
+            for (Aula aula : aulas) {
+                long reservas = reservaService.contarReservas(aula);
+                long faltas = reservas - reservaService.contarPresentes(aula);
+                System.out.printf("%s - Reservas: %d, Faltas: %d%n", aula.toString(), reservas, faltas);
+            }
         }
     }
 
@@ -462,4 +477,5 @@ public class Sistema {
             System.out.println();
         }
     }
+
 }
