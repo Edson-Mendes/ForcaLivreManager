@@ -90,6 +90,12 @@ public class Menu {
                 case 2:
                     sistema.listarAlunos();
                     break;
+                case 3:
+                    sistema.listarAlunosAtivos();
+                    break;
+                case 4:
+                    sistema.listarAlunosVencido();
+                    break;
                 case 0:
                     break;
                 default:
@@ -240,6 +246,8 @@ public class Menu {
         System.out.println("\n=== GERENCIAR ALUNOS ===");
         System.out.println("1 - Cadastrar aluno");
         System.out.println("2 - Listar alunos");
+        System.out.println("3 - Listar alunos com plano ativo");
+        System.out.println("4 - Listar alunos com plano vencido");
         System.out.println("0 - Voltar");
     }
 

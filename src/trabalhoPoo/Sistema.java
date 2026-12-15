@@ -309,6 +309,21 @@ public class Sistema {
         }
     }
 
+    public void listarAlunosAtivos() {
+        // Alunos
+        System.out.println("\n=== ALUNOS COM PLANO ATIVO ===");
+        for (Aluno aluno : alunoService.listarAlunosAtivos()) {
+            System.out.println(aluno);
+        }
+    }
+
+    public void listarAlunosVencido() {
+        System.out.println("\n=== ALUNOS COM PLANO VENCIDO ===");
+        for (Aluno aluno : alunoService.listarAlunosVencidos()) {
+            System.out.println(aluno);
+        }
+    }
+
     public void listarModalidades() {
         // Modalidades
         System.out.println("\n=== MODALIDADES ===");
@@ -348,4 +363,5 @@ public class Sistema {
             System.out.println(reserva);
         }
     }
+
 }

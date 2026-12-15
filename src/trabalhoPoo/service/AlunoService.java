@@ -1,7 +1,6 @@
 package trabalhoPoo.service;
 
 import trabalhoPoo.domain.Aluno;
-import trabalhoPoo.domain.Aula;
 import trabalhoPoo.domain.Plano;
 import trabalhoPoo.exception.LerArquivoException;
 import trabalhoPoo.util.ArquivoUtil;
@@ -29,6 +28,10 @@ public class AlunoService {
 
     public List<Aluno> listarAlunos() {
         return this.alunos;
+    }
+
+    public List<Aluno> listarAlunosVencidos() {
+        return this.alunos.stream().filter(aluno -> !aluno.getContrato().isAtivo()).toList();
     }
 
     public List<Aluno> listarAlunosAtivos() {
@@ -77,4 +80,5 @@ public class AlunoService {
             throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
         }
     }
+
 }
