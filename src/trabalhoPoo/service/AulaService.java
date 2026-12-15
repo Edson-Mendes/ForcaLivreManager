@@ -40,6 +40,12 @@ public class AulaService {
         return aulas.stream().filter(Aula::podeSerConcluida).toList();
     }
 
+    public List<Aula> listarPorModalidade(Modalidade modalidade) {
+        return this.aulas.stream()
+            .filter(aula -> aula.getModalidade().equals(modalidade))
+            .toList();
+    }
+
     public void cadastrarAula(Aula aula) {
         for (Aula aulaSalva : aulas) {
             if (isAulasColidem(aula, aulaSalva)) {

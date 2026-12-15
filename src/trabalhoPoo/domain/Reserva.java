@@ -35,7 +35,7 @@ public class Reserva implements CSV {
         return aula;
     }
 
-    public boolean GetPresente() {
+    public boolean isPresente() {
         return presente;
     }
 
@@ -61,4 +61,5 @@ public class Reserva implements CSV {
             this.getAula().getModalidade().getNome(),
             this.getAula().getHorario().format(FormatterUtil.horarioFormatter));
     }
+
 }

@@ -395,4 +395,39 @@ public class Sistema {
         alunoService.atualizarPlano(aluno, plano);
         System.out.println("Plano atualizado com sucesso!");
     }
+
+    public void relatorioModalidade() {
+        System.out.println("\n=== RELATÓRIO POR MODALIDADE ===");
+        // Verifica
+        if (modalidadeService.listarModalidades().isEmpty()) {
+            System.out.println("Nenhuma modalidade cadastrada!");
+            return;
+        }
+        for (Modalidade modalidade : modalidadeService.listarModalidades()) {
+            List<Aula> aulas = aulaService.listarPorModalidade(modalidade);
+            List<Aula> concluidos = aulas.stream().filter(Aula::isConcluido).toList();
+            List<Aula> agendadas = aulas.stream().filter(aula -> !aula.isConcluido()).toList();
+            System.out.printf("-- %s --%n", modalidade.getNome());
+            System.out.println("Aulas concluídas:");
+            if (concluidos.isEmpty())
+                System.out.println("\tNenhuma aula concluída até o momento");
+            else{
+                for (Aula aula : concluidos) {
+                    long reservas = reservaService.contarReservas(aula);
+                    long presentes = reservaService.contarPresentes(aula);
+                    System.out.printf("\t%s - Reservas: %d, Presentes: %d%n", aula.getResumo(), reservas, presentes);
+                }
+            }
+            System.out.println("Aulas agendadas:");
+            if (agendadas.isEmpty())
+                System.out.println("\tNenhuma aula agendada até o momento");
+            else{
+                for (Aula aula : agendadas) {
+                    long reservas = reservaService.contarReservas(aula);
+                    System.out.printf("\t%s - Reservas: %d%n", aula.getResumo(), reservas);
+                }
+            }
+            System.out.println();
+        }
+    }
 }

@@ -44,6 +44,13 @@ public class ReservaService {
             .count();
     }
 
+    public long contarPresentes(Aula aula) {
+        return this.reservas.stream()
+            .filter(reserva -> reserva.getAula().equals(aula))
+            .filter(Reserva::isPresente)
+            .count();
+    }
+
     public void atualizarReservas() {
         ArquivoUtil.persistirRecursos(reservas, RESERVAS_HEADER, RESERVAS_FILE_PATH, "Reserva");
     }

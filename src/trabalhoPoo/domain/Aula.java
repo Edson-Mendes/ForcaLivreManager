@@ -104,5 +104,13 @@ public class Aula implements CSV {
             this.capacidade
         );
     }
+
+    public String getResumo() {
+        return "%s - Duração (horas): %d - Capacidade: %d".formatted(
+            this.horario.format(FormatterUtil.horarioFormatter),
+            this.duracaoHoras,
+            this.capacidade
+        );
+    }
 }
 

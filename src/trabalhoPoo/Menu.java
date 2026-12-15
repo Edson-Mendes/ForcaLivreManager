@@ -122,6 +122,9 @@ public class Menu {
                 case 2:
                     sistema.listarModalidades();
                     break;
+                case 3:
+                    sistema.relatorioModalidade();
+                    break;
                 case 0:
                     break;
                 default:
@@ -259,6 +262,7 @@ public class Menu {
         System.out.println("\n=== GERENCIAR MODALIDADES ===");
         System.out.println("1 - Cadastrar modalidade");
         System.out.println("2 - Listar modalidades");
+        System.out.println("3 - Relatório");
         System.out.println("0 - Voltar");
     }
 
