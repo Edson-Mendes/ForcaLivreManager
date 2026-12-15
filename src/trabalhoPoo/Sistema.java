@@ -2,488 +2,339 @@
 package trabalhoPoo;
 
 import trabalhoPoo.domain.*;
-import trabalhoPoo.exception.EscreverArquivoException;
-import trabalhoPoo.exception.LerArquivoException;
+import trabalhoPoo.exception.CriarRecursoException;
+import trabalhoPoo.service.*;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-public class Sistema implements Gerenciavel {
+public class Sistema {
 
-    private static final Path PLANOS_FILE_PATH = Path.of("dados/planos.csv");
-    private static final Path ALUNOS_FILE_PATH = Path.of("dados/alunos.csv");
-    private static final Path MODALIDADES_FILE_PATH = Path.of("dados/modalidades.csv");
-    private static final Path INSTRUTORES_FILE_PATH = Path.of("dados/instrutores.csv");
-    private static final Path AULAS_FILE_PATH = Path.of("dados/aulas.csv");
-    private static final Path RESERVAS_FILE_PATH = Path.of("dados/reservas.csv");
-    private static final Path SALAS_FILE_PATH = Path.of("dados/salas.csv");
-    private static final String PLANOS_HEADER = "ID;NOME;DURACAO";
-    private static final String ALUNOS_HEADER = "ID;NOME;PLANO_ID;INICIO_PLANO";
-    private static final String MODALIDADES_HEADER = "ID;NOME;DESCRICAO";
-    private static final String INSTRUTORES_HEADER = "ID;NOME";
-    private static final String AULAS_HEADER = "ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID;CONCLUIDO";
-    private static final String RESERVAS_HEADER = "ID;ALUNO_ID;AULA_ID;IS_PRESENTE";
-    private static final String SALAS_HEADER = "ID;NOME";
-
-    private final List<Aluno> alunos;
-    private final List<Plano> planos;
-    private final List<Modalidade> modalidades;
-    private final List<Instrutor> instrutores;
-    private final List<Aula> aulas;
-    private final List<Reserva> reservas;
-    private final List<Sala> salas;
+    private final Entrada entrada;
+    private final PlanoService planoService;
+    private final AlunoService alunoService;
+    private final ModalidadeService modalidadeService;
+    private final InstrutorService instrutorService;
+    private final SalaService salaService;
+    private final AulaService aulaService;
+    private final ReservaService reservaService;
 
     public Sistema() {
-        this.planos = carregarPlanos();
-        this.alunos = carregarAlunos();
-        this.modalidades = carregarModalidades();
-        this.instrutores = carregarInstrutores();
-        this.salas = carregarSalas();
-        this.aulas = carregarAulas();
-        this.reservas = carregarReservas();
+        this.entrada = Entrada.getInstance();
+        this.planoService = new PlanoService();
+        this.alunoService = new AlunoService(planoService);
+        this.modalidadeService = new ModalidadeService();
+        this.instrutorService = new InstrutorService();
+        this.salaService = new SalaService();
+        this.aulaService = new AulaService(modalidadeService, instrutorService, salaService);
+        this.reservaService = new ReservaService(aulaService, alunoService);
     }
 
-    @Override
-    public void cadAluno(Aluno aluno) {
-        alunos.add(aluno);
-        persistirRecursos(alunos, ALUNOS_HEADER, ALUNOS_FILE_PATH, "Aluno");
+    public void cadastrarPlano() {
+        String nome = entrada.digitarTexto("Nome do plano: ");
+        int duracao = entrada.digitarInteiro("Duracao em dias: ");
+
+        try {
+            Plano plano = new Plano(planoService.listarPlanos().size() + 1, nome, duracao);
+            planoService.cadastrarPlano(plano);
+
+            System.out.println("Plano cadastrado!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+            // Nome abaixo apenas de exemplo
+            // LogService.cadastrarErro(exception);
+        }
     }
 
-    @Override
-    public void cadPlano(Plano plano) {
-        planos.add(plano);
-        persistirRecursos(planos, PLANOS_HEADER, PLANOS_FILE_PATH, "Plano");
+    public void cadastrarAluno() {
+        // vrf planos
+        if (planoService.listarPlanos().isEmpty()) {
+            System.out.println("Cadastre um plano primeiro!");
+            return;
+        }
+
+        String nome = entrada.digitarTexto("Nome do aluno: ");
+
+        // Lista planos
+        for (Plano plano : planoService.listarPlanos()) {
+            System.out.println(plano.getId() + " - " + plano.getNome());
+        }
+
+        int id = entrada.digitarInteiro("ID do plano: ");
+
+        // Busca plano
+        Plano plano = planoService.buscarPlano(id);
+
+        if (plano == null) {
+            System.out.println("Plano nao encontrado!");
+            return;
+        }
+
+        try {
+            Aluno aluno = new Aluno(alunoService.listarAlunos().size() + 1, nome, plano, LocalDate.now());
+            alunoService.cadastrarAluno(aluno);
+
+            System.out.println("Aluno cadastrado!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
-    @Override
-    public void cadModalidade(Modalidade modalidade) {
-        modalidades.add(modalidade);
-        persistirRecursos(modalidades, MODALIDADES_HEADER, MODALIDADES_FILE_PATH, "Modalidade");
+    public void cadastrarModalidade() {
+        String nome = entrada.digitarTexto("Nome da modalidade: ");
+        String descricao = entrada.digitarTexto("Descricao: ");
+
+        try {
+            Modalidade modalidade = new Modalidade(modalidadeService.listarModalidades().size() + 1, nome, descricao);
+            modalidadeService.cadastrarModalidade(modalidade);
+
+            System.out.println("Modalidade cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
-    @Override
-    public void cadInstrutor(Instrutor instrutor) {
-        instrutores.add(instrutor);
-        persistirRecursos(instrutores, INSTRUTORES_HEADER, INSTRUTORES_FILE_PATH, "Instrutor");
+    public void cadastrarInstrutor() {
+        String nome = entrada.digitarTexto("Nome do instrutor: ");
+
+        try {
+            Instrutor instrutor = new Instrutor(nome, instrutorService.listarInstrutores().size() + 1);
+            instrutorService.cadastrarInstrutor(instrutor);
+
+            System.out.println("Instrutor cadastrado!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
-    public void cadSala(Sala sala) {
-        salas.add(sala);
-        persistirRecursos(salas, SALAS_HEADER, SALAS_FILE_PATH, "Sala");
+    public void cadastrarSala() {
+        String nome = entrada.digitarTexto("Nome da sala: ");
+
+        try {
+            Sala sala = new Sala(salaService.listarSalas().size() + 1, nome);
+            salaService.cadastrarSala(sala);
+
+            System.out.println("Sala cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        }
     }
 
-    @Override
-    public void cadAula(Aula aula) {
-        for (Aula aulaSalva : aulas) {
-            if (isAulasColidem(aula, aulaSalva)) {
-                if (isSalasIguais(aula, aulaSalva)) {
-                    System.out.println("Colisão de horário da sala! ");
-                    System.out.printf("\tCom a aula: %s%n", aulaSalva);
-                    return;
-                }
-                if (isInstrutoresIguais(aula, aulaSalva)) {
-                    System.out.println("Colisão de horário do instrutor! ");
-                    System.out.printf("\tCom a aula: %s%n", aulaSalva);
-                    return;
-                }
+    public void cadastrarAula() {
+        // Verifica
+        if (modalidadeService.listarModalidades().isEmpty() ||
+            instrutorService.listarInstrutores().isEmpty() ||
+            salaService.listarSalas().isEmpty()) {
+            System.out.println("Cadastre modalidades, instrutores e salas primeiro!");
+            return;
+        }
+
+        // Lista
+        System.out.println("\nModalidades:");
+        for (Modalidade modalidade : modalidadeService.listarModalidades()) {
+            System.out.println(modalidade.getId() + " - " + modalidade.getNome());
+        }
+
+        int idModalidade = entrada.digitarInteiro("ID da modalidade: ");
+
+        // Busca modalidde
+        Modalidade modalidade = modalidadeService.buscarModalidade(idModalidade);
+
+        if (modalidade == null) {
+            System.out.println("Modalidade nao encontrada!");
+            return;
+        }
+
+        // Lista instrutores
+        System.out.println("\nInstrutores:");
+        for (Instrutor instrutor : instrutorService.listarInstrutores()) {
+            System.out.println(instrutor.getId() + " - " + instrutor.getNome());
+        }
+
+        int idInstrutor = entrada.digitarInteiro("ID do instrutor: ");
+
+        // Busca instrutor
+        Instrutor instrutor = instrutorService.buscarInstrutor(idInstrutor);
+        // TODO: Validar se o instrutor tem outra aula no mesmo horário
+        if (instrutor == null) {
+            System.out.println("Instrutor nao encontrado!");
+            return;
+        }
+
+        // Lista salas
+        System.out.println("\nSalas:");
+        for (Sala sala : salaService.listarSalas()) {
+            System.out.println(sala);
+        }
+        int idSala = entrada.digitarInteiro("ID da sala: ");
+        Sala sala = salaService.buscarSala(idSala);
+        if (sala == null) {
+            System.out.println("Sala não encontrada!");
+            return;
+        }
+
+        // Data e horario
+        int ano = entrada.digitarInteiro("Ano: ");
+        int mes = entrada.digitarInteiro("Mes: ");
+        int dia = entrada.digitarInteiro("Dia: ");
+        int hora = entrada.digitarInteiro("Hora: ");
+        int duracaoHoras = entrada.digitarInteiro("Duração (horas): ");
+        // Capacidade
+        int capacidade = entrada.digitarInteiro("Capacidade: ");
+
+        try {
+            LocalDateTime horario = LocalDateTime.of(ano, mes, dia, hora, 0);
+            if (LocalDateTime.now().isAfter(horario)) {
+                System.out.println("Horário não deve ser anterior ao atual!");
+                return;
             }
+            // Cria aula
+            Aula aula = new Aula(aulaService.listarAulas().size() + 1, sala, modalidade, instrutor, horario, duracaoHoras, capacidade, false);
+
+            aulaService.cadastrarAula(aula);
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
+        } catch (DateTimeException expection) {
+            System.out.println("Valor inválido para horario da aula");
+        }
+    }
+
+    public void cadastrarReserva() {
+        if (aulaService.listarAulas().isEmpty() || alunoService.listarAlunos().isEmpty()) {
+            System.out.println("Cadastre aulas e alunos primeiro!");
+            return;
+        }
+        System.out.println("\nAlunos:");
+        for (Aluno aluno : alunoService.listarAlunosAtivos()) {
+            System.out.println(aluno.getId() + " - " + aluno.getNome());
         }
 
-        aulas.add(aula);
-        persistirRecursos(aulas, AULAS_HEADER, AULAS_FILE_PATH, "Aula");
-    }
+        int idAluno = entrada.digitarInteiro("ID da aluno: ");
+        Aluno aluno = alunoService.buscarAluno(idAluno);
 
-    @Override
-    public void cadReserva(Reserva reserva) {
-        reservas.add(reserva);
-        persistirRecursos(reservas, RESERVAS_HEADER, RESERVAS_FILE_PATH, "Reserva");
-    }
-
-    @Override
-    public List<Aluno> listarAlunos() {
-        return alunos;
-    }
-
-    @Override
-    public List<Plano> listarPlanos() {
-        return planos;
-    }
-
-    @Override
-    public List<Modalidade> listarModalidades() {
-        return modalidades;
-    }
-
-    @Override
-    public List<Instrutor> listarInstrutores() {
-        return instrutores;
-    }
-
-    public List<Sala> listarSalas() {
-        return this.salas;
-    }
-
-    @Override
-    public List<Aula> listarAulas() {
-        return aulas;
-    }
-
-    /**
-     * Retorna lista de aulas que ainda não foram concluídas.
-     */
-    public List<Aula> listarAulasDisponiveis() {
-        return aulas.stream().filter(aula -> !aula.isConcluido()).toList();
-    }
-
-    public List<Aula> listarAulasParaConcluir() {
-        return aulas.stream().filter(Aula::podeSerConcluida).toList();
-    }
-
-    public List<Reserva> listarReservas() {
-        return reservas;
-    }
-
-    public Plano buscarPlano(int id) {
-        for (Plano plano : planos) {
-            if (plano.getId() == id) {
-                return plano;
-            }
+        if (aluno == null) {
+            System.out.println("Aluno não encontrado!");
+            return;
         }
-        return null;
-    }
-
-    public Modalidade buscarModalidade(int id) {
-        for (Modalidade modalidade : modalidades) {
-            if (modalidade.getId() == id) {
-                return modalidade;
-            }
+        if (!aluno.getContrato().isAtivo()) {
+            System.out.printf("Plano do aluno %s está VENCIDO%n", aluno.getNome());
+            return;
         }
-        return null;
-    }
 
-    public Instrutor buscarInstrutor(int id) {
-        for (Instrutor instrutor : instrutores) {
-            if (instrutor.getId() == id) {
-                return instrutor;
-            }
+        System.out.println("\nAulas:");
+        for (Aula aula : aulaService.listarAulasDisponiveis()) {
+            System.out.printf("%s - Vagas: %d%n", aula, reservaService.contarVagas(aula));
         }
-        return null;
-    }
 
-    public Aluno buscarAluno(int id) {
-        for (Aluno aluno : alunos) {
-            if (aluno.getId() == id) {
-                return aluno;
-            }
+        int idAula = entrada.digitarInteiro("ID da aula: ");
+        Aula aula = aulaService.buscarAula(idAula);
+        if (aula == null || aula.isConcluido()) {
+            System.out.println("Aula não encontrada!");
+            return;
         }
-        return null;
-    }
-
-    public Sala buscarSala(int id) {
-        for (Sala sala : this.salas) {
-            if (sala.getId() == id)
-                return sala;
+        if (reservaService.contarVagas(aula) == 0) {
+            System.out.println("Essa aula não possui vagas!");
+            return;
         }
-        return null;
-    }
 
-    public Aula buscarAula(int id) {
-        for (Aula aula : aulas) {
-            if (aula.getId() == id) {
-                return aula;
-            }
+        if (reservaService.existeReserva(aluno, aula)) {
+            System.out.printf("%s já possui reserva para o mesmo horário!%n", aluno.getNome());
+            return;
         }
-        return null;
-    }
 
-    public long contarReservas(Aula aula) {
-        return this.reservas.stream().filter(reserva -> reserva.getAula().equals(aula))
-            .count();
-    }
-
-    public long contarVagas(Aula aula) {
-        return aula.getCapacidade() - this.contarReservas(aula);
-    }
-
-    public void atualizarAulas() {
-        List<String> aulasCsv = Stream.concat(Stream.of(AULAS_HEADER), aulas.stream().map(Aula::toCsv))
-            .toList();
         try {
-            Files.write(AULAS_FILE_PATH, aulasCsv, StandardCharsets.UTF_8);
-            atualizarReservas();
-            System.out.println("Aula cadastrada!");
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
+            Reserva reserva = new Reserva(reservaService.listarReservas().size() + 1, aluno, aula);
+            reservaService.cadastrarReserva(reserva);
+            System.out.println("Reserva cadastrada!");
+        } catch (CriarRecursoException exception) {
+            System.out.printf("Erro: %s%n", exception.getMessage());
+            // TODO: Registrar o erro em um arquivo de logs.
         }
     }
 
-    public void atualizarReservas() {
-        List<String> reservasCsv = Stream
-            .concat(Stream.of(RESERVAS_HEADER), reservas.stream().map(Reserva::toCsv))
-            .toList();
-        try {
-            Files.write(RESERVAS_FILE_PATH, reservasCsv, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar aluno: %s".formatted(e.getMessage()));
+    public void concluirAula() {
+        if (aulaService.listarAulasParaConcluir().isEmpty()) {
+            System.out.println("Nenhuma aula disponível para conclusão!");
+            return;
+        }
+
+        System.out.println("\nAulas disponíveis para conclusão:");
+        for (Aula aula : aulaService.listarAulasParaConcluir()) {
+            System.out.println(aula.getId() + " - " + aula.getModalidade().getNome() + " - " + aula.getHorario());
+        }
+        int idAula = entrada.digitarInteiro("ID da aula: ");
+
+        Aula aula = aulaService.buscarAula(idAula);
+        if (aula == null || !aula.podeSerConcluida()) {
+            System.out.println("Aula não encontrada!");
+            return;
+        }
+
+        List<Reserva> aulaReservas = reservaService.listarReservas().stream()
+            .filter(reserva -> reserva.getAula().equals(aula)).toList();
+
+        System.out.println("\nReservas:");
+        for (Reserva reserva : aulaReservas) {
+            String resposta = entrada.digitarSimNao("%s está presente? (s/n): ".formatted(reserva.getAluno().getNome()));
+            if (resposta.equalsIgnoreCase("s"))
+                reserva.registrarPresenca();
+        }
+        aula.concluir();
+        reservaService.atualizarReservas();
+        aulaService.atualizarAulas();
+    }
+
+    public void listar() {
+
+        // Planos
+        System.out.println("\n=== PLANOS ===");
+        for (Plano plano : planoService.listarPlanos()) {
+            System.out.println(plano.getId() + " - " + plano.getNome() + " - " + plano.getDuracao() + " dias");
+        }
+
+        // Alunos
+        System.out.println("\n=== ALUNOS ===");
+        for (Aluno aluno : alunoService.listarAlunos()) {
+            System.out.println(aluno);
+        }
+
+        // Modalidades
+        System.out.println("\n=== MODALIDADES ===");
+        for (Modalidade modalidade : modalidadeService.listarModalidades()) {
+            System.out.println(modalidade.getId() + " - " + modalidade.getNome() + " - " + modalidade.getDescricao());
+        }
+
+        // Instrutores
+        System.out.println("\n=== INSTRUTORES ===");
+        for (Instrutor instrutor : instrutorService.listarInstrutores()) {
+            System.out.println(instrutor.getId() + " - " + instrutor.getNome());
+        }
+
+        // Salas
+        System.out.println("\n=== SALAS ===");
+        for (Sala sala : salaService.listarSalas()) {
+            System.out.println(sala);
+        }
+
+        // Aulas
+        System.out.println("\n=== AULAS ===");
+        for (Aula aula : aulaService.listarAulas()) {
+            System.out.printf("%s - reservas: %d%n", aula.toString(), reservaService.contarReservas(aula));
+        }
+
+        // Reservas
+        System.out.println("\n=== RESERVAS ===");
+        for (Reserva reserva : reservaService.listarReservas()) {
+            System.out.println(reserva);
         }
     }
 
-    private ArrayList<Plano> carregarPlanos() {
-        try {
-            criarArquivo(PLANOS_FILE_PATH);
-            // Arquivo planos.csv segue o padrão ID;NOME;DURACAO
-            List<String> linhas = Files.readAllLines(PLANOS_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        String nome = dados[1];
-                        int duracao = Integer.parseInt(dados[2]);
-                        return Optional.of(new Plano(id, nome, duracao));
-                    } catch (Exception e) {
-                        return Optional.<Plano>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private ArrayList<Aluno> carregarAlunos() {
-        try {
-            criarArquivo(ALUNOS_FILE_PATH);
-            // Arquivo alunos.csv segue o padrão ID;NOME;PLANO_ID
-            List<String> linhas = Files.readAllLines(ALUNOS_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        String nome = dados[1];
-                        int planoId = Integer.parseInt(dados[2]);
-                        Plano plano = buscarPlano(planoId);
-                        LocalDate inicioPlano = LocalDate.parse(dados[3]);
-                        return Optional.of(new Aluno(id, nome, plano, inicioPlano));
-                    } catch (Exception e) {
-                        return Optional.<Aluno>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private ArrayList<Modalidade> carregarModalidades() {
-        try {
-            criarArquivo(MODALIDADES_FILE_PATH);
-            // Arquivo modalidades.csv segue o padrão ID;NOME;DESCRICAO
-            List<String> linhas = Files.readAllLines(MODALIDADES_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        String nome = dados[1];
-                        String descricao = dados[2];
-                        return Optional.of(new Modalidade(id, nome, descricao));
-                    } catch (Exception e) {
-                        return Optional.<Modalidade>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private ArrayList<Instrutor> carregarInstrutores() {
-        try {
-            criarArquivo(INSTRUTORES_FILE_PATH);
-            // Arquivo instrutores.csv segue o padrão ID;NOME
-            List<String> linhas = Files.readAllLines(INSTRUTORES_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        String nome = dados[1];
-                        return Optional.of(new Instrutor(nome, id));
-                    } catch (Exception e) {
-                        return Optional.<Instrutor>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private List<Sala> carregarSalas() {
-        try {
-            criarArquivo(SALAS_FILE_PATH);
-            List<String> linhas = Files.readAllLines(SALAS_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        // Arquivo aulas.csv segue o padrão ID;NOME
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        String nome = dados[1];
-                        return Optional.of(new Sala(id, nome));
-                    } catch (Exception e) {
-                        return Optional.<Sala>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private ArrayList<Aula> carregarAulas() {
-        try {
-            criarArquivo(AULAS_FILE_PATH);
-            List<String> linhas = Files.readAllLines(AULAS_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        // Arquivo aulas.csv segue o padrão ID;HORARIO;DURACAO_HORAS;CAPACIDADE;MODALIDADE_ID;INSTRUTOR_ID;SALA_ID;CONCLUIDO
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        LocalDateTime horario = LocalDateTime.parse(dados[1]);
-                        int duracaoHoras = Integer.parseInt(dados[2]);
-                        int capacidade = Integer.parseInt(dados[3]);
-                        int modalidadeId = Integer.parseInt(dados[4]);
-                        int instrutorId = Integer.parseInt(dados[5]);
-                        int salaId = Integer.parseInt(dados[6]);
-                        boolean concluido = Boolean.parseBoolean(dados[7]);
-                        Modalidade modalidade = buscarModalidade(modalidadeId);
-                        Instrutor instrutor = buscarInstrutor(instrutorId);
-                        Sala sala = buscarSala(salaId);
-                        return Optional.of(new Aula(id, sala, modalidade, instrutor, horario, duracaoHoras, capacidade, concluido));
-                    } catch (Exception e) {
-                        return Optional.<Aula>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private ArrayList<Reserva> carregarReservas() {
-        try {
-            criarArquivo(RESERVAS_FILE_PATH);
-            // Arquivo reservas.csv segue o padrão ID;ALUNO_ID;AULA_ID
-            List<String> linhas = Files.readAllLines(RESERVAS_FILE_PATH, StandardCharsets.UTF_8);
-            return linhas.stream()
-                .skip(1)
-                .map(linha -> {
-                    try {
-                        String[] dados = linha.split(";");
-                        int id = Integer.parseInt(dados[0]);
-                        int alunoId = Integer.parseInt(dados[1]);
-                        int aulaId = Integer.parseInt(dados[2]);
-                        boolean presente = Boolean.parseBoolean(dados[3]);
-                        Aula aula = buscarAula(aulaId);
-                        Aluno aluno = buscarAluno(alunoId);
-                        return Optional.of(new Reserva(id, aluno, aula, presente));
-                    } catch (Exception e) {
-                        return Optional.<Reserva>empty();
-                    }
-                })
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toCollection(ArrayList::new));
-        } catch (IOException e) {
-            throw new LerArquivoException("Falha ao ler arquivo: %s".formatted(e.getMessage()));
-        }
-    }
-
-    private void criarArquivo(Path path) throws IOException {
-        Files.createDirectories(path.getParent());
-
-        if (Files.notExists(path)) {
-            Files.createFile(path);
-        }
-    }
-
-    /**
-     * Retorna true se existe reserva do aluno no mesmo horário.
-     */
-    public boolean existeReserva(Aluno aluno, Aula aula) {
-        return this.reservas.stream().anyMatch(reserva -> reserva.getAluno().equals(aluno) &&
-                                                          isAulasColidem(aula, reserva.getAula()));
-    }
-
-    /**
-     * Retorna true se os horários das aulas colidem.
-     */
-    private boolean isAulasColidem(Aula aula, Aula aulaSalva) {
-        return !(aula.getHorario().equals(aulaSalva.getHorarioFim()) ||
-                 aula.getHorario().isAfter(aulaSalva.getHorarioFim()) ||
-                 aulaSalva.getHorario().equals(aula.getHorarioFim()) ||
-                 aulaSalva.getHorario().isAfter(aula.getHorarioFim()));
-    }
-
-    /**
-     * Retorna true se as aulas são na mesma sala.
-     */
-    private boolean isSalasIguais(Aula aula, Aula aulaSalva) {
-        return aula.getSala().equals(aulaSalva.getSala());
-    }
-
-    /**
-     * Retorna true se os instrutores são iguais.
-     */
-    private boolean isInstrutoresIguais(Aula aula, Aula aulaSalva) {
-        return aula.getInstrutor().equals(aulaSalva.getInstrutor());
-    }
-
-    public List<Aluno> listarAlunosAtivos() {
-        return this.alunos.stream().filter(aluno -> aluno.getContrato().isAtivo())
-            .toList();
-    }
-
-    private <T extends CSV> void persistirRecursos(List<T> recursos, String headers, Path recursoFilePath, String recursoName) {
-        List<String> linhas = Stream
-            .concat(Stream.of(headers), recursos.stream().map(CSV::toCsv))
-            .toList();
-        try {
-            Files.write(recursoFilePath, linhas, StandardCharsets.UTF_8);
-            System.out.printf("%s cadastrado com sucesso!%n", recursoName);
-        } catch (IOException e) {
-            throw new EscreverArquivoException("Não foi possível salvar %s".formatted(recursoName));
-        }
-    }
 }
