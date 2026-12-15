@@ -364,4 +364,35 @@ public class Sistema {
         }
     }
 
+    public void renovarPlano() {
+        System.out.println("\nAlunos:");
+        for (Aluno aluno : alunoService.listarAlunos()) {
+            System.out.println(aluno.getResumo());
+        }
+
+        int idAluno = entrada.digitarInteiro("ID da aluno: ");
+        Aluno aluno = alunoService.buscarAluno(idAluno);
+
+        if (aluno == null) {
+            System.out.println("Aluno não encontrado!");
+            return;
+        }
+
+        // Lista planos
+        for (Plano plano : planoService.listarPlanos()) {
+            System.out.println(plano.getId() + " - " + plano.getNome());
+        }
+
+        int id = entrada.digitarInteiro("ID do plano: ");
+
+        // Busca plano
+        Plano plano = planoService.buscarPlano(id);
+
+        if (plano == null) {
+            System.out.println("Plano nao encontrado!");
+            return;
+        }
+        alunoService.atualizarPlano(aluno, plano);
+        System.out.println("Plano atualizado com sucesso!");
+    }
 }

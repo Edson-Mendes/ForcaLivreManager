@@ -6,8 +6,8 @@ import java.time.LocalDate;
 
 public class Contrato {
 
-    private final LocalDate inicio;
-    private final Plano plano;
+    private LocalDate inicio;
+    private Plano plano;
 
     public Contrato(LocalDate inicio, Plano plano) {
         ValidadorUtil.validarNotNull(inicio, "Início plano");
@@ -31,5 +31,10 @@ public class Contrato {
 
     public Plano getPlano() {
         return plano;
+    }
+
+    public void atualizarContrato(Plano plano) {
+        this.plano = plano;
+        this.inicio = LocalDate.now();
     }
 }

@@ -96,6 +96,9 @@ public class Menu {
                 case 4:
                     sistema.listarAlunosVencido();
                     break;
+                case 5:
+                    sistema.renovarPlano();
+                    break;
                 case 0:
                     break;
                 default:
@@ -248,6 +251,7 @@ public class Menu {
         System.out.println("2 - Listar alunos");
         System.out.println("3 - Listar alunos com plano ativo");
         System.out.println("4 - Listar alunos com plano vencido");
+        System.out.println("5 - Renovar plano");
         System.out.println("0 - Voltar");
     }
 

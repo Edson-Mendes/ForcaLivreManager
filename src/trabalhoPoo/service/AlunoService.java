@@ -53,6 +53,11 @@ public class AlunoService {
         return null;
     }
 
+    public void atualizarPlano(Aluno aluno, Plano plano) {
+        aluno.atualizarPlano(plano);
+        ArquivoUtil.persistirRecursos(alunos, ALUNOS_HEADER, ALUNOS_FILE_PATH, "Aluno");
+    }
+
     private List<Aluno> carregarAlunos(PlanoService planoService) {
         try {
             ArquivoUtil.criarArquivo(ALUNOS_FILE_PATH);

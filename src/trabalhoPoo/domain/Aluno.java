@@ -30,4 +30,13 @@ public class Aluno extends Pessoa implements CSV {
 			this.getContrato().getStatus()
 		);
 	}
+
+    public String getResumo() {
+        String status = this.contrato.isAtivo() ? "ATIVO" : "VENCIDO";
+        return "%d - %s - %s".formatted(this.getId(), this.getNome(), status);
+    }
+
+    public void atualizarPlano(Plano plano) {
+        this.contrato.atualizarContrato(plano);
+    }
 }
