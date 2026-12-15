@@ -30,6 +30,12 @@ public class ReservaService {
         return reservas;
     }
 
+    public List<Reserva> listarPorAluno(Aluno aluno) {
+        return this.reservas.stream()
+            .filter(reserva -> reserva.getAluno().equals(aluno))
+            .toList();
+    }
+
     public void cadastrarReserva(Reserva reserva) {
         reservas.add(reserva);
         ArquivoUtil.persistirRecursos(reservas, RESERVAS_HEADER, RESERVAS_FILE_PATH, "Reserva");

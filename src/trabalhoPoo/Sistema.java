@@ -411,7 +411,7 @@ public class Sistema {
             System.out.println("Aulas concluídas:");
             if (concluidos.isEmpty())
                 System.out.println("\tNenhuma aula concluída até o momento");
-            else{
+            else {
                 for (Aula aula : concluidos) {
                     long reservas = reservaService.contarReservas(aula);
                     long presentes = reservaService.contarPresentes(aula);
@@ -421,11 +421,43 @@ public class Sistema {
             System.out.println("Aulas agendadas:");
             if (agendadas.isEmpty())
                 System.out.println("\tNenhuma aula agendada até o momento");
-            else{
+            else {
                 for (Aula aula : agendadas) {
                     long reservas = reservaService.contarReservas(aula);
                     System.out.printf("\t%s - Reservas: %d%n", aula.getResumo(), reservas);
                 }
+            }
+            System.out.println();
+        }
+    }
+
+    public void relatorioAluno() {
+        System.out.println("\n=== RELATÓRIO DE RESERVAS POR ALUNO ===");
+        // Verifica
+        if (alunoService.listarAlunos().isEmpty()) {
+            System.out.println("Nenhum aluno cadastrado!");
+            return;
+        }
+
+        for (Aluno aluno : alunoService.listarAlunos()) {
+            System.out.printf("-- %d - %s - %s --%n", aluno.getId(), aluno.getNome(), aluno.getContrato().getStatus());
+            List<Reserva> reservas = reservaService.listarPorAluno(aluno);
+            if (reservas.isEmpty()) {
+                System.out.println("\tAluno não possui reservas");
+            } else {
+                long reservasFinalizadas = reservas.stream()
+                    .filter(reserva -> reserva.getAula().isConcluido())
+                    .count();
+                long faltas = reservasFinalizadas - reservas.stream()
+                    .filter(reserva -> reserva.getAula().isConcluido())
+                    .filter(Reserva::isPresente)
+                    .count();
+                long reservasAtivas = reservas.size() - reservasFinalizadas;
+                System.out.printf("\tTotal: %d, Reservas finalizadas: %d, Faltas: %d, Reservas ativas: %d%n",
+                    reservas.size(),
+                    reservasFinalizadas,
+                    faltas,
+                    reservasAtivas);
             }
             System.out.println();
         }
