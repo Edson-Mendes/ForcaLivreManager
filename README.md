@@ -8,15 +8,18 @@ Projeto desenvolvido por Edson Mendes e Igor Santos na disciplina Linguagem de P
 
 ```mermaid
 classDiagram
+    class Menu {
+        +run() void
+    }
+
     class Pessoa {
         -String nome
         -int id
-        
         +Pessoa(nome, id)
         +getID() int
         +getNome() String
-    }   
-    
+    }
+
     class Aluno {
         +Aluno(id, nome, plano)
         +getPlano() Plano
@@ -31,7 +34,6 @@ classDiagram
         -int id
         -String nome
         -int duracao
-        
         +Plano(id, nome, duracao)
         +getId() int
         +getNome() String
@@ -43,7 +45,6 @@ classDiagram
         -int capacidade
         -LocalDateTime horario
         -int duracaoHoras
-
         +Aula(id, modalidade, instrutor, horario, capacidade)
         +getId() int
         +getCapacidade() int
@@ -58,7 +59,6 @@ classDiagram
     class Reserva {
         -int id
         -boolean presente
-        
         +Reserva(id, aluno, aula)
         +getId() int
         +getPresente() int
@@ -71,35 +71,95 @@ classDiagram
         -int id
         -String nome
         -String descricao
-        
         +Modalidade(id, nome, descricao)
         +getId() int
         +getNome() String
         +getDescricao() String
     }
-    
-    class Gerenciavel {
-        <<interface>>
-        
-        +cadAluno(Aluno aluno) void
-        +cadPlano(Plano plano) void
-        +cadModalidade(Modalidade modalidade) void
-        +cadInstrutor(Instrutor instrutor) void
-        +cadAula(Aula aula) void
-        +listarAlunos() List<Aluno> 
-        +listarPlanos() List<Plano> 
-        +listarModalidades() List<Modalidade> 
-        +listarInstrutores() List<Instrutor> 
-        +listarAulas()  List<Aula>
+
+    class Sala {
+        -int id
+        -String nome
+        +Sala(id, nome)
+        +getId() int
+        +getNome() String
     }
-    
+
+    class CSV {
+        <<interface>>
+        +toCsv() String
+    }
+
     class Sistema {
         +listarReservas() List
         +buscarPlano() Plano
         +buscarModalidade() Modalidade
         +buscarInstrutor() Instrutor
     }
-    
+
+    class PlanoService {
+        +cadastrarPlano(Plano plano) void
+        +listarPlanos() List
+        +buscarPlano(int id) Plano
+        -carregarPlanos() List
+    }
+
+    class AlunoService {
+        +cadastrarAluno(Aluno aluno) void
+        +listarAlunos() List
+        +buscarAluno(int id) Aluno
+        +listarAlunosVencidos() List
+        +listarAlunosAtivos() List
+        +atualizarPlano(Aluno aluno, Plano plano) void
+        -carregarAlunos() List
+    }
+
+    class InstrutorService {
+      +cadastrarInstrutor(Instrutor instrutor) void
+      +listarInstrutores() List
+      +buscarInstrutor(int id) Instrutor
+      -carregarInstrutores() List
+    }
+
+    class AulaService {
+      +cadastrarAula(Aula aula) void
+      +buscarAula(int id) Aula
+      +listarAulas() List
+      +listarAulasDisponiveis() List
+      +listarAulasParaConcluir() List
+      +listarPorModalidade() List
+      +listarAulasConcluidas() List
+      +listarProximasAulas() List
+      +atualizarAulas() void
+      -carregarAulas() List
+    }
+
+    class ModalidadeService {
+      +cadastrarModalidade(Modalidade modalidade) void
+      +listarModalidades() List
+      +buscarModalidade(int id) Modalidade
+      -carregarModalidades() List
+    }
+
+    class ReservaService {
+      +cadastrarReserva(Reserva reserva) void
+      +listarReservas() List
+      +listarPorAluno(Aluno aluno) List
+      +contarVagas() long
+      +contarReservas() long
+      +contarPresentes() long
+      +buscarReserva(int id) Reserva
+      +atualizarReservas() void
+      -carregarReservas() List
+    }
+
+    class SalaService {
+      +cadastrarSala(Sala sala) void
+      +listarSalas() List
+      +buscarSala(int id) Sala
+      -carregarSalas() List
+    }
+
     Pessoa <|-- Aluno
     Pessoa <|-- Instrutor
     Aluno "*" -- "1" Plano
@@ -107,13 +167,27 @@ classDiagram
     Reserva "*" -- "1" Aula
     Aula "*" -- "1" Modalidade
     Aula "*" -- "1" Instrutor
-    Sistema --|> Gerenciavel
-    Sistema "1..1" -- "*" Aluno 
-    Sistema "1..1" -- "*" Instrutor
-    Sistema "1..1" -- "*" Plano
-    Sistema "1..1" -- "*" Aula
-    Sistema "1..1" -- "*" Modalidade
-    Sistema "1..1" -- "*" Reserva
+    Aluno --|> CSV
+    Instrutor --|> CSV
+    Aula --|> CSV
+    Modalidade --|> CSV
+    Reserva --|> CSV
+    Sala --|> CSV
+    AlunoService o-- Aluno
+    InstrutorService o-- Instrutor
+    PlanoService o-- Plano
+    AulaService o-- Aula
+    ModalidadeService o-- Modalidade
+    ReservaService o-- Reserva
+    SalaService o-- Sala
+    Menu *-- Sistema
+    Sistema *-- AlunoService
+    Sistema *-- InstrutorService
+    Sistema *-- PlanoService
+    Sistema *-- AulaService
+    Sistema *-- ModalidadeService
+    Sistema *-- ReservaService
+    Sistema *-- SalaService
 ```
 
 ## Entidades
@@ -235,3 +309,43 @@ Reserva possui associação com Aluno e Aula.
 - Validações
   - Aula deve estar disponível para conclusão
     - Aula com horário de início INFERIOR ao horário atual estará disponível para conclusão
+
+### Listar Planos
+- Lista os planos que a Força Bruta oferece.
+
+### Listar Alunos
+- Lista TODOS os alunos da Força Bruta, com plano ATIVO ou VENCIDO
+
+### Listar Alunos com plano ativo
+- Lista os alunos com plano ATIVO
+
+### Listar Alunos com plano vencido
+- Lista os alunos com plano VENCIDO
+
+### Renovar Plano
+- Renova o plano de um aluno, substituindo o anterior.
+
+### Relatório de reservas por aluno
+- Informa para cada aluno quantas reservas ele possui, quantas reservas são de aulas já concluídas, quantidade de faltas, e reservas ativas (aulas que ainda vão acontecer).
+
+### Listar Modalidades
+- Lista as modalidades disponíveis na Força Bruta.
+
+### Relatório de aulas por modalidade
+- Para cada modalidade apresenta as aulas já ocorreram, e informa a quantidade de reservas e a quantidade de alunos presentes.
+- Para cada modalidade apresenta as aulas agendadas, e informa o número de reservas feitas até o momento.
+
+### Listar Instrutores
+- Lista todos os instrutores que atuam na Força Bruta.
+
+### Lista salas
+- Lista todas as salas que o ambiente da Força Bruta possui.
+
+### Listar Aulas
+- Lista TODAS as aulas (CONCLUÍDAS ou AGENDADAS).
+
+### Relatório aulas concluídas
+- Apresenta informações das aulas concluídas, como capacidade, reservas feitas, e faltas.
+
+### Listar reservas
+- Lista todas as reservas.
